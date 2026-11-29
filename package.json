@@ -1,0 +1,98 @@
+{
+  "name": "codelight.js",
+  "version": "0.1.0",
+  "description": "Syntax highlighting for code that streams in, like AI chat replies. Finished lines are never re-highlighted, so long answers don't flicker or slow down. Zero dependencies, 20 languages, vanilla JS, React or a script tag.",
+  "keywords": [
+    "syntax-highlighting",
+    "highlight",
+    "highlighter",
+    "code",
+    "streaming",
+    "stream",
+    "ai",
+    "llm",
+    "chat",
+    "chatbot",
+    "markdown",
+    "code-block",
+    "react",
+    "incremental",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "author": "CK Giri <ckgdev@gmail.com>",
+  "homepage": "https://github.com/ckgiri/codelight.js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/codelight.js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ckgiri/codelight.js/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/codelight.min.js",
+  "jsdelivr": "./dist/codelight.min.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./theme.css": "./dist/theme.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "release": "npm version patch && git push --follow-tags",
+    "release:minor": "npm version minor && git push --follow-tags",
+    "release:major": "npm version major && git push --follow-tags",
+    "screenshot": "npm run build && node scripts/screenshot.mjs",
+    "demo": "npm run build && node scripts/build-demo.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "puppeteer-core": "^25.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

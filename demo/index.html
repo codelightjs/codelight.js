@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codelight.js</title>
+<meta name="description" content="Syntax highlighting for code that streams in, like AI chat replies. Finished lines are never re-highlighted, so long answers don't flicker or slow down.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7b72' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffa657'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="theme.css">
+<style>
+:root{
+  --bg:#ffffff;--surface:#f6f8fa;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#cf222e;--accent-2:#953800;
+  --user:#ddf4ff;--good:#1a7f37;--radius:12px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#010409;--surface:#0d1117;--border:#30363d;--text:#e6edf3;--muted:#9198a1;--accent:#ff7b72;--accent-2:#ffa657;--user:#0c2d6b;--good:#3fb950;
+}}
+:root[data-theme="dark"]{--bg:#010409;--surface:#0d1117;--border:#30363d;--text:#e6edf3;--muted:#9198a1;--accent:#ff7b72;--accent-2:#ffa657;--user:#0c2d6b;--good:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
+.brand b{color:var(--accent)}
+.brand svg{flex:none}
+nav{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero{padding:28px 0 18px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.lead{font-size:18px;color:var(--muted);max-width:680px;margin:0}
+.chat{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;margin-top:26px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.bar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select,input[type=range]{font:inherit;font-size:14px}
+select{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:6px;padding:4px 6px}
+.spacer{flex:1}
+.messages{padding:18px;min-height:460px;max-height:620px;overflow:auto;background:var(--bg)}
+.msg{max-width:100%;margin-bottom:14px}
+.msg.user{margin-left:auto;width:fit-content;max-width:80%;background:var(--user);padding:10px 14px;border-radius:14px 14px 4px 14px}
+.msg.bot p{margin:0 0 10px}
+.msg.bot ul{margin:0 0 10px;padding-left:22px}
+.msg.bot :not(pre)>code{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:.9em}
+.block{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.block-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+.block pre{margin:0;padding:12px 14px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.caret{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;background:var(--accent);animation:blink 1s steps(1) infinite;margin-left:1px}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border)}
+.stat{background:var(--surface);padding:12px 14px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:12.5px}
+.stat.win b{color:var(--good)}
+section{padding:34px 0 0}
+h2{font-size:22px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.snippet{margin:10px 0 0;border:1px solid var(--border);border-radius:10px;overflow:auto}
+.snippet pre{margin:0;padding:12px 14px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs span{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--surface)}
+footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .msg.user{max-width:92%}
+  nav .hide-sm{display:none}
+  .messages{padding:12px;min-height:380px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0d1117"/><path d="M9 11l-4 5 4 5M23 11l4 5-4 5" stroke="#ff7b72" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#ffa657"/></svg>
+      <span>codelight<b>.js</b></span>
+    </a>
+    <nav>
+      <button class="btn" id="theme" type="button" aria-label="Switch theme">◐ <span class="hide-sm" id="theme-label">Auto</span></button>
+      <a class="btn" href="https://www.npmjs.com/package/codelight.js">npm</a>
+      <a class="btn primary" href="https://github.com/ckgiri/codelight.js">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Syntax highlighting for code that <span>streams in</span>.</h1>
+    <p class="lead">AI chat replies arrive a few characters at a time. codelight.js highlights each line once, when it's finished, and only redraws the line still being written. No flicker, no slowdown on long answers, and no dependencies.</p>
+  </div>
+
+  <div class="chat">
+    <div class="bar">
+      <label>Reply
+        <select id="reply">
+          <option value="ts">TypeScript: retry a fetch</option>
+          <option value="py">Python: parse a CSV</option>
+          <option value="deploy">Bash + YAML: deploy</option>
+          <option value="web">HTML + CSS: a card</option>
+        </select>
+      </label>
+      <label>Speed
+        <input id="speed" type="range" min="1" max="10" value="5">
+      </label>
+      <span class="spacer"></span>
+      <button class="btn primary" id="play" type="button">▶ Replay</button>
+    </div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="stats">
+      <div class="stat win"><b id="s-cl">0</b><small>lines highlighted by codelight.js</small></div>
+      <div class="stat"><b id="s-naive">0</b><small>lines if every update re-highlighted the whole block</small></div>
+      <div class="stat"><b id="s-x">–</b><small>less work, and finished lines are never redrawn</small></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Use it</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>React</h3>
+        <p>Pass the whole reply on every update. Only the new part is highlighted.</p>
+        <div class="snippet"><pre class="cl" data-snippet="tsx">import { CodeLight } from "codelight.js/react";
+import "codelight.js/theme.css";
+
+&lt;CodeLight code={partialCode} lang="ts" /&gt;</pre></div>
+      </div>
+      <div class="card">
+        <h3>Any page, one script tag</h3>
+        <p>No build step. Works with Vue, Svelte, or plain JavaScript.</p>
+        <div class="snippet"><pre class="cl" data-snippet="html">&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  codelight.injectTheme();
+  const view = codelight.mount(codeEl, { lang: "py" });
+  view.write(chunk); // as tokens arrive
+&lt;/script&gt;</pre></div>
+      </div>
+      <div class="card">
+        <h3>Markdown replies</h3>
+        <p>Find code blocks in a reply that's still streaming, including a fence that hasn't closed yet.</p>
+        <div class="snippet"><pre class="cl" data-snippet="js">import { splitFences } from "codelight.js";
+
+for (const part of splitFences(replySoFar)) {
+  if (part.type === "code") views[i].set(part.code);
+}</pre></div>
+      </div>
+      <div class="card">
+        <h3>Small</h3>
+        <p>About 8 KB gzipped with all 20 languages and the theme. Light and dark, all colours are CSS variables.</p>
+        <div class="snippet"><pre class="cl" data-snippet="bash">npm install codelight.js</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Languages</h2>
+    <div class="langs" id="langs"></div>
+  </section>
+
+  <footer>
+    MIT licensed · Built by <a href="https://github.com/ckgiri">CK Giri</a> · <a href="https://github.com/ckgiri/codelight.js">Source on GitHub</a>
+  </footer>
+</div>
+
+<!-- The replies the demo streams. Plain text, exactly as an LLM would send it. -->
+<script type="text/plain" id="r-ts">
+Here's a small helper that retries a request with exponential backoff:
+
+```ts
+type RetryOptions = { retries?: number; baseMs?: number };
+
+/** Retries a fetch on network errors and 5xx responses. */
+export async function fetchWithRetry(url: string, opts: RetryOptions = {}): Promise<Response> {
+  const { retries = 3, baseMs = 250 } = opts;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status < 500 || attempt >= retries) return res;
+    } catch (err) {
+      if (attempt >= retries) throw err; // give up
+    }
+    const delay = baseMs * 2 ** attempt + Math.random() * 100;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+```
+
+Use it like this:
+
+```ts
+const res = await fetchWithRetry("https://api.example.com/users", { retries: 5 });
+console.log(await res.json());
+```
+
+The random **jitter** stops many clients retrying at exactly the same moment.
+</script>
+<script type="text/plain" id="r-py">
+You can read the file with the standard library and total the amounts per customer:
+
+```python
+import csv
+from collections import defaultdict
+from decimal import Decimal
+
+
+def totals(path: str) -> dict[str, Decimal]:
+    """Sum the `amount` column for each customer."""
+    result: dict[str, Decimal] = defaultdict(Decimal)
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if not row["amount"]:  # skip blanks
+                continue
+            result[row["customer"]] += Decimal(row["amount"])
+    return dict(result)
+
+
+if __name__ == "__main__":
+    for name, total in sorted(totals("orders.csv").items()):
+        print(f"{name:<20} {total:>10.2f}")
+```
+
+`Decimal` avoids the rounding errors you'd get with `float` for money.
+</script>
+<script type="text/plain" id="r-deploy">
+Add a workflow that builds and deploys on every push to `main`:
+
+```yaml
+name: Deploy
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - run: ./scripts/deploy.sh "$GITHUB_SHA"
+```
+
+And the deploy script it calls:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+SHA="${1:?usage: deploy.sh <sha>}"
+echo "Deploying ${SHA:0:7} to production"
+
+rsync -az --delete dist/ deploy@app.example.com:/var/www/app/
+ssh deploy@app.example.com "sudo systemctl reload nginx" # zero downtime
+```
+
+Remember to add the server's SSH key as a repository secret.
+</script>
+<script type="text/plain" id="r-web">
+Here's a simple profile card:
+
+```html
+<article class="card">
+  <img src="avatar.png" alt="Asha Rao" width="64" height="64">
+  <h2>Asha Rao</h2>
+  <p>Platform engineer &middot; Bengaluru</p>
+  <a class="button" href="/contact">Get in touch</a>
+</article>
+```
+
+```css
+.card {
+  --radius: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.card img { border-radius: 50%; }
+
+.button:hover {
+  background: #0969da;
+  color: white !important;
+}
+```
+
+The card uses CSS grid, so everything stays centred without extra wrappers.
+</script>
+
+<script src="codelight.min.js"></script>
+<script>
+(() => {
+  const { mount, splitFences, highlight, listLanguages, createStream } = codelight;
+  const $ = (id) => document.getElementById(id);
+  const messages = $("messages");
+  const QUESTIONS = {
+    ts: "How do I retry a fetch request in TypeScript?",
+    py: "Sum a CSV of orders per customer in Python?",
+    deploy: "Deploy my Node app from GitHub Actions?",
+    web: "Make me a profile card in HTML and CSS.",
+  };
+
+  /* ── Theme toggle: auto → light → dark ── */
+  const modes = ["auto", "light", "dark"];
+  let mode = "auto";
+  try { mode = localStorage.getItem("cl-theme") || "auto"; } catch {}
+  const applyTheme = () => {
+    if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", mode);
+    $("theme-label").textContent = mode[0].toUpperCase() + mode.slice(1);
+  };
+  $("theme").onclick = () => {
+    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+    try { localStorage.setItem("cl-theme", mode); } catch {}
+    applyTheme();
+  };
+  applyTheme();
+
+  /* ── Static snippets and the language list, highlighted by codelight itself ── */
+  for (const pre of document.querySelectorAll("[data-snippet]")) {
+    pre.innerHTML = highlight(pre.textContent, pre.dataset.snippet);
+  }
+  $("langs").innerHTML = listLanguages().filter((l) => l !== "text").map((l) => `<span>${l}</span>`).join("");
+
+  /* ── A tiny Markdown renderer for the text between code blocks ── */
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  function renderText(text) {
+    return text.trim().split(/\n{2,}/).filter(Boolean).map((para) => {
+      const lines = para.split("\n");
+      if (lines.every((l) => /^[-*] /.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
+      return `<p>${inline(para).replace(/\n/g, "<br>")}</p>`;
+    }).join("");
+  }
+
+  /* ── Streaming ── */
+  let timer = 0;
+  let run = 0;
+
+  function play() {
+    clearTimeout(timer);
+    const id = ++run;
+    const key = $("reply").value;
+    const reply = $("r-" + key).textContent.replace(/^\n/, "");
+    messages.innerHTML = `<div class="msg user"></div><div class="msg bot"></div>`;
+    messages.firstChild.textContent = QUESTIONS[key];
+    const bot = messages.lastChild;
+
+    // Each code block gets its own element and view, created once and then only written to.
+    const parts = []; // { el, view?, lang }
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    let sent = 0;
+    let clLines = 0;
+    let naiveLines = 0;
+    const counters = new Map(); // block index -> stream used only for counting the work
+
+    function update(text, done) {
+      const segments = splitFences(text);
+      let codeIndex = 0;
+      segments.forEach((seg, i) => {
+        let part = parts[i];
+        if (!part || part.type !== seg.type) {
+          for (const old of parts.splice(i)) old.el.remove();
+          part = { type: seg.type, el: document.createElement("div") };
+          if (seg.type === "code") {
+            part.el.className = "block";
+            part.el.innerHTML = `<div class="block-head"><span></span><span>streaming…</span></div><pre></pre>`;
+          }
+          bot.append(part.el);
+          parts[i] = part;
+        }
+        if (seg.type === "text") {
+          part.el.innerHTML = renderText(seg.text);
+          return;
+        }
+        // A code block: create the view when the language is known, then only ever write to it.
+        if (!part.view || part.lang !== seg.lang) {
+          part.lang = seg.lang;
+          part.view = mount(part.el.querySelector("pre"), { lang: seg.lang });
+          part.el.querySelector(".block-head span").textContent = seg.lang || "code";
+          counters.set(codeIndex, { stream: createStream(seg.lang), shown: "" });
+        }
+        part.view.set(seg.code);
+        part.el.querySelector(".block-head span:last-child").textContent = seg.closed || done ? "" : "streaming…";
+
+        // Count the work: codelight tokenizes the new finished lines plus the line being written;
+        // re-highlighting on every update would tokenize every line of the block again.
+        const c = counters.get(codeIndex);
+        if (seg.code !== c.shown && seg.code.startsWith(c.shown)) {
+          const u = c.stream.push(seg.code.slice(c.shown.length));
+          clLines += u.lines.length + 1;
+          naiveLines += seg.code.split("\n").length;
+          c.shown = seg.code;
+        }
+        codeIndex++;
+      });
+      for (const old of parts.splice(segments.length)) old.el.remove();
+
+      const last = parts[parts.length - 1];
+      if (!done && last) (last.type === "code" ? last.el.querySelector("pre") : last.el.lastElementChild || last.el).append(caret);
+      else caret.remove();
+
+      $("s-cl").textContent = clLines.toLocaleString();
+      $("s-naive").textContent = naiveLines.toLocaleString();
+      $("s-x").textContent = clLines ? `${(naiveLines / clLines).toFixed(1)}×` : "–";
+    }
+
+    function tick() {
+      if (id !== run) return;
+      const speed = Number($("speed").value);
+      sent = Math.min(reply.length, sent + 1 + Math.floor(Math.random() * (2 + speed)));
+      update(reply.slice(0, sent), sent >= reply.length);
+      const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 120;
+      if (nearBottom) messages.scrollTop = messages.scrollHeight;
+      if (sent < reply.length) timer = setTimeout(tick, 70 - speed * 6);
+    }
+    tick();
+  }
+
+  $("play").onclick = play;
+  $("reply").onchange = play;
+  play();
+})();
+</script>
+</body>
+</html>
