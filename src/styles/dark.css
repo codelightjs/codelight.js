@@ -1,0 +1,47 @@
+/*! codelight.js theme: dark */
+.cl {
+  --cl-fg: #e4e7ee;
+  --cl-bg: #11141a;
+  --cl-keyword: #ff7aa8;
+  --cl-string: #8fdba8;
+  --cl-comment: #8a93a3;
+  --cl-number: #ffb86b;
+  --cl-function: #8fb4ff;
+  --cl-type: #d0a3ff;
+  --cl-constant: #ffb86b;
+  --cl-variable: #ffa070;
+  --cl-property: #7fd0f0;
+  --cl-operator: #ff7aa8;
+  --cl-punctuation: #aab1bd;
+  --cl-tag: #8fb4ff;
+  --cl-attr: #d0a3ff;
+  --cl-meta: #b49cff;
+  --cl-inserted: #a7f3c0;
+  --cl-inserted-bg: #0f3a24;
+  --cl-deleted: #fecdd3;
+  --cl-deleted-bg: #4c1020;
+  color: var(--cl-fg);
+  background: var(--cl-bg);
+}
+pre > code.cl {
+  display: block;
+  padding: 1rem 1.25rem;
+  overflow: auto;
+}
+.cl-keyword { color: var(--cl-keyword); }
+.cl-string { color: var(--cl-string); }
+.cl-comment { color: var(--cl-comment); }
+.cl-number { color: var(--cl-number); }
+.cl-function { color: var(--cl-function); }
+.cl-type { color: var(--cl-type); }
+.cl-constant { color: var(--cl-constant); }
+.cl-variable { color: var(--cl-variable); }
+.cl-property { color: var(--cl-property); }
+.cl-operator { color: var(--cl-operator); }
+.cl-punctuation { color: var(--cl-punctuation); }
+.cl-tag { color: var(--cl-tag); }
+.cl-attr { color: var(--cl-attr); }
+.cl-meta { color: var(--cl-meta); }
+.cl-comment { font-style: italic; }
+.cl-inserted { color: var(--cl-inserted); background: var(--cl-inserted-bg); }
+.cl-deleted { color: var(--cl-deleted); background: var(--cl-deleted-bg); }

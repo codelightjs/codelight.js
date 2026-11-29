@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createStream, tokenize, type Language, type Line } from "../src/index";
+import { createStream, tokenize, type Language, type Line } from "../src/codelight";
 import { SAMPLES } from "./samples";
 
 /** Splits text into random chunks, like tokens arriving from an LLM. */

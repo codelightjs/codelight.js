@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitFences, type Segment } from "../src/index";
+import { splitFences, type Segment } from "../src/codelight";
 
 const reply = "Here's the fix:\n\n```ts\nconst a = 1;\nconst b = 2;\n```\n\nThen run:\n\n~~~bash\nnpm test\n~~~\nDone.";
 

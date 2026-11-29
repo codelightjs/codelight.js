@@ -1,0 +1,60 @@
+# codelight.js from a CDN
+
+Every npm release is on jsDelivr and unpkg. No build step, no install.
+
+## Files
+
+| File | Use |
+|---|---|
+| `build/codelight.min.js` | The script for production. Defines a global `codelight`. 8.4 KB gzipped, all 20 languages. |
+| `build/codelight.js` | The same, unminified, for reading and debugging. |
+| `build/styles/default.min.css` | Default theme: light or dark to match the system. |
+| `build/styles/light.min.css` | Light theme. |
+| `build/styles/dark.min.css` | Dark theme. |
+
+Unminified `.css` versions of each theme are next to them.
+
+## jsDelivr
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/codelight.min.js"></script>
+```
+
+## unpkg
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/codelight.js@0.1.0/build/styles/default.min.css">
+<script src="https://unpkg.com/codelight.js@0.1.0/build/codelight.min.js"></script>
+```
+
+Pin a version (`@0.1.0`) in production so an update never changes your page unexpectedly. `https://cdn.jsdelivr.net/npm/codelight.js` with no path also serves `build/codelight.min.js`.
+
+## ES module
+
+```html
+<script type="module">
+  import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/es/codelight.js";
+  codelight.highlightAll();
+</script>
+```
+
+## Using it
+
+Highlight code that's already on the page:
+
+```html
+<pre><code class="language-js">const answer = 42;</code></pre>
+<script>codelight.highlightAll();</script>
+```
+
+Highlight code as it streams in:
+
+```html
+<pre><code id="answer"></code></pre>
+<script>
+  const view = codelight.mount(document.getElementById("answer"), { lang: "python" });
+  // for each chunk from your API:
+  view.write(chunk);
+</script>
+```

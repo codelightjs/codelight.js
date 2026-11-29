@@ -31,38 +31,43 @@
   },
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "unpkg": "./dist/codelight.min.js",
-  "jsdelivr": "./dist/codelight.min.js",
+  "main": "./lib/codelight.cjs",
+  "module": "./es/codelight.js",
+  "types": "./es/codelight.d.ts",
+  "unpkg": "./build/codelight.min.js",
+  "jsdelivr": "./build/codelight.min.js",
   "exports": {
     ".": {
       "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
+        "types": "./es/codelight.d.ts",
+        "default": "./es/codelight.js"
       },
       "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
+        "types": "./lib/codelight.d.cts",
+        "default": "./lib/codelight.cjs"
       }
     },
     "./react": {
       "import": {
-        "types": "./dist/react.d.ts",
-        "default": "./dist/react.js"
+        "types": "./es/react.d.ts",
+        "default": "./es/react.js"
       },
       "require": {
-        "types": "./dist/react.d.cts",
-        "default": "./dist/react.cjs"
+        "types": "./lib/react.d.cts",
+        "default": "./lib/react.cjs"
       }
     },
-    "./theme.css": "./dist/theme.css",
+    "./styles/*": "./build/styles/*",
+    "./build/*": "./build/*",
     "./package.json": "./package.json"
   },
   "files": [
-    "dist",
-    "CHANGELOG.md"
+    "es",
+    "lib",
+    "build",
+    "CHANGES.md",
+    "README.CDN.md",
+    "SUPPORTED_LANGUAGES.md"
   ],
   "peerDependencies": {
     "react": ">=18"
@@ -80,14 +85,15 @@
     "release": "npm version patch && git push --follow-tags",
     "release:minor": "npm version minor && git push --follow-tags",
     "release:major": "npm version major && git push --follow-tags",
-    "screenshot": "npm run build && node scripts/screenshot.mjs",
-    "demo": "npm run build && node scripts/build-demo.mjs",
+    "screenshot": "npm run demo && node tools/screenshot.mjs",
+    "demo": "npm run build && node tools/build-demo.mjs",
     "version": "npm run demo && git add docs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.27.7",
     "happy-dom": "^21.0.4",
     "puppeteer-core": "^25.19.0",
     "react": "^19.3.1",

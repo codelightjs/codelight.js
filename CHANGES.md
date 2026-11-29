@@ -1,12 +1,14 @@
-# Changelog
+# Changes
 
 ## 0.1.0
 
 First release.
 
 - Streaming highlighting: `createStream` and `mount` highlight each finished line once and redraw only the line being written.
+- `highlightAll` and `highlightElement` for code that's already on the page.
 - `splitFences` finds code blocks in Markdown that's still streaming, including unclosed and half-typed fences.
 - `<CodeLight>` React component, with server rendering.
 - 20 languages: JavaScript, TypeScript, JSX/TSX, JSON, Python, Bash, Ruby, PHP, Go, Rust, Java, C, C++, C#, SQL, CSS, YAML, HTML/XML and diff.
-- Light and dark theme with CSS variables; `<script>` build for CDNs.
-- No dependencies, about 8 KB gzipped.
+- Themes: default (follows the system), light and dark. Every colour is a CSS variable and meets WCAG AA contrast.
+- Browser files `build/codelight.js` and `build/codelight.min.js` with a global `codelight`; ES module (`es/`) and CommonJS (`lib/`) builds.
+- No dependencies, 8.4 KB gzipped.

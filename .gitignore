@@ -1,4 +1,7 @@
 node_modules/
+es/
+lib/
+build/
 dist/
 *.tgz
 .npmrc

@@ -6,7 +6,7 @@
 <title>codelight.js</title>
 <meta name="description" content="Syntax highlighting for code that streams in, like AI chat replies. Finished lines are never re-highlighted, so long answers don't flicker or slow down.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7b72' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffa657'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="styles/default.min.css">
 <style>
 :root{
   --bg:#ffffff;--surface:#f6f8fa;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#cf222e;--accent-2:#953800;
@@ -47,7 +47,8 @@ select{border:1px solid var(--border);background:var(--bg);color:var(--text);bor
 .msg.bot :not(pre)>code{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:.9em}
 .block{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:0 0 12px}
 .block-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
-.block pre{margin:0;padding:12px 14px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.block pre{margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.block pre code.cl{padding:12px 14px;min-height:46px}
 .caret{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;background:var(--accent);animation:blink 1s steps(1) infinite;margin-left:1px}
 @keyframes blink{50%{opacity:0}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border)}
@@ -62,7 +63,8 @@ h2{font-size:22px;margin:0 0 12px}
 .card h3{margin:0 0 6px;font-size:16px}
 .card p{margin:0;color:var(--muted);font-size:14.5px}
 .snippet{margin:10px 0 0;border:1px solid var(--border);border-radius:10px;overflow:auto}
-.snippet pre{margin:0;padding:12px 14px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.snippet pre{margin:0;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.snippet pre code.cl{padding:12px 14px}
 .langs{display:flex;flex-wrap:wrap;gap:6px}
 .langs span{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--surface)}
 footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
@@ -122,36 +124,35 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
     <h2>Use it</h2>
     <div class="grid">
       <div class="card">
-        <h3>React</h3>
-        <p>Pass the whole reply on every update. Only the new part is highlighted.</p>
-        <div class="snippet"><pre class="cl" data-snippet="tsx">import { CodeLight } from "codelight.js/react";
-import "codelight.js/theme.css";
-
-&lt;CodeLight code={partialCode} lang="ts" /&gt;</pre></div>
+        <h3>Code already on the page</h3>
+        <p>Add two files and every <code>&lt;pre&gt;&lt;code class="language-xxx"&gt;</code> block is highlighted. No build step. The code boxes on this page work this way.</p>
+        <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js/build/styles/default.min.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js/build/codelight.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;codelight.highlightAll();&lt;/script&gt;</code></pre></div>
       </div>
       <div class="card">
-        <h3>Any page, one script tag</h3>
-        <p>No build step. Works with Vue, Svelte, or plain JavaScript.</p>
-        <div class="snippet"><pre class="cl" data-snippet="html">&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  codelight.injectTheme();
-  const view = codelight.mount(codeEl, { lang: "py" });
-  view.write(chunk); // as tokens arrive
-&lt;/script&gt;</pre></div>
+        <h3>Code that's streaming in</h3>
+        <p>Mount a view once, then write each chunk as it arrives. Finished lines are never redrawn. The chat above works this way.</p>
+        <div class="snippet"><pre><code class="language-js">const view = codelight.mount(codeElement, { lang: "py" });
+
+stream.on("data", (chunk) =&gt; view.write(chunk));</code></pre></div>
+      </div>
+      <div class="card">
+        <h3>React</h3>
+        <p><code>npm install codelight.js</code>, then pass the whole reply on every update. Only the new part is highlighted.</p>
+        <div class="snippet"><pre><code class="language-tsx">import { CodeLight } from "codelight.js/react";
+import "codelight.js/styles/default.css";
+
+&lt;CodeLight code={partialCode} lang="ts" /&gt;</code></pre></div>
       </div>
       <div class="card">
         <h3>Markdown replies</h3>
         <p>Find code blocks in a reply that's still streaming, including a fence that hasn't closed yet.</p>
-        <div class="snippet"><pre class="cl" data-snippet="js">import { splitFences } from "codelight.js";
+        <div class="snippet"><pre><code class="language-js">import { splitFences } from "codelight.js";
 
 for (const part of splitFences(replySoFar)) {
   if (part.type === "code") views[i].set(part.code);
-}</pre></div>
-      </div>
-      <div class="card">
-        <h3>Small</h3>
-        <p>About 8 KB gzipped with all 20 languages and the theme. Light and dark, all colours are CSS variables.</p>
-        <div class="snippet"><pre class="cl" data-snippet="bash">npm install codelight.js</pre></div>
+}</code></pre></div>
       </div>
     </div>
   </section>
@@ -301,7 +302,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
 <script src="codelight.min.js"></script>
 <script>
 (() => {
-  const { mount, splitFences, highlight, listLanguages, createStream } = codelight;
+  const { mount, splitFences, listLanguages, createStream } = codelight;
   const $ = (id) => document.getElementById(id);
   const messages = $("messages");
   const QUESTIONS = {
@@ -328,10 +329,8 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
   applyTheme();
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
-  for (const pre of document.querySelectorAll("[data-snippet]")) {
-    pre.innerHTML = highlight(pre.textContent, pre.dataset.snippet);
-  }
-  $("langs").innerHTML = listLanguages().filter((l) => l !== "text").map((l) => `<span>${l}</span>`).join("");
+  codelight.highlightAll(document.querySelector("section"));
+  $("langs").innerHTML = listLanguages().filter((l) => l !== "plaintext").map((l) => `<span>${l}</span>`).join("");
 
   /* ── A tiny Markdown renderer for the text between code blocks ── */
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -376,7 +375,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
           part = { type: seg.type, el: document.createElement("div") };
           if (seg.type === "code") {
             part.el.className = "block";
-            part.el.innerHTML = `<div class="block-head"><span></span><span>streaming…</span></div><pre></pre>`;
+            part.el.innerHTML = `<div class="block-head"><span></span><span>streaming…</span></div><pre><code></code></pre>`;
           }
           bot.append(part.el);
           parts[i] = part;
@@ -388,7 +387,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
         // A code block: create the view when the language is known, then only ever write to it.
         if (!part.view || part.lang !== seg.lang) {
           part.lang = seg.lang;
-          part.view = mount(part.el.querySelector("pre"), { lang: seg.lang });
+          part.view = mount(part.el.querySelector("code"), { lang: seg.lang });
           part.el.querySelector(".block-head span").textContent = seg.lang || "code";
           counters.set(codeIndex, { stream: createStream(seg.lang), shown: "" });
         }
@@ -409,7 +408,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
       for (const old of parts.splice(segments.length)) old.el.remove();
 
       const last = parts[parts.length - 1];
-      if (!done && last) (last.type === "code" ? last.el.querySelector("pre") : last.el.lastElementChild || last.el).append(caret);
+      if (!done && last) (last.type === "code" ? last.el.querySelector("code") : last.el.lastElementChild || last.el).append(caret);
       else caret.remove();
 
       $("s-cl").textContent = clLines.toLocaleString();

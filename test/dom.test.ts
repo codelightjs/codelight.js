@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { highlight, injectTheme, mount } from "../src/index";
+import { highlight, injectTheme, mount } from "../src/codelight";
 import { CodeLight } from "../src/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -84,7 +84,7 @@ describe("injectTheme", () => {
 describe("<CodeLight> (React)", () => {
   it("renders highlighted HTML on the server", () => {
     const html = renderToString(createElement(CodeLight, { code: "const a = 1;", lang: "ts", className: "my" }));
-    expect(html).toContain('class="cl my"');
+    expect(html).toContain(`<pre class="my" data-lang="ts"><code class="cl">`);
     expect(html).toContain('data-lang="ts"');
     expect(html).toContain(highlight("const a = 1;", "ts"));
   });
@@ -112,5 +112,48 @@ describe("<CodeLight> (React)", () => {
     expect(host.querySelector("code")!.textContent).toBe("print(1)");
     expect(host.querySelector(".cl-function")?.textContent).toBe("print");
     await act(() => root.unmount());
+  });
+});
+
+describe("highlightAll", () => {
+  it("highlights finished code blocks once, by data-lang or the Markdown language-xxx class", async () => {
+    const { highlightAll } = await import("../src/codelight");
+    document.body.innerHTML = `
+      <pre><code class="language-python">def f(): return None</code></pre>
+      <pre data-lang="js"><code>const a = 1</code></pre>
+      <pre><code data-lang="sql">SELECT 1</code></pre>
+      <pre><code>plain &lt;text&gt;</code></pre>
+      <code class="language-js">const inline = 1</code>`;
+    highlightAll();
+    const [py, js, sql, plain, inline] = [...document.querySelectorAll("code")];
+    expect(py!.querySelector(".cl-keyword")?.textContent).toBe("def");
+    expect(py!.classList.contains("cl")).toBe(true);
+    expect(py!.getAttribute("data-cl")).toBe("python");
+    expect(js!.querySelector(".cl-keyword")?.textContent).toBe("const");
+    expect(sql!.querySelector(".cl-keyword")?.textContent).toBe("SELECT");
+    expect(plain!.textContent).toBe("plain <text>");
+    expect(plain!.getAttribute("data-cl")).toBe("");
+    expect(inline!.querySelector("span")).toBeNull();
+    const html = py!.innerHTML;
+    highlightAll();
+    expect(py!.innerHTML).toBe(html);
+  });
+
+  it("can be limited to part of the page", async () => {
+    const { highlightAll } = await import("../src/codelight");
+    document.body.innerHTML = `<div id="a"><pre><code class="language-js">let x</code></pre></div><pre><code class="language-js">let y</code></pre>`;
+    highlightAll(document.getElementById("a")!);
+    const [inside, outside] = [...document.querySelectorAll("code")];
+    expect(inside!.hasAttribute("data-cl")).toBe(true);
+    expect(outside!.hasAttribute("data-cl")).toBe(false);
+  });
+});
+
+describe("default export", () => {
+  it("has every function", async () => {
+    const codelight = (await import("../src/codelight")).default;
+    for (const fn of ["highlight", "highlightAll", "highlightElement", "mount", "createStream", "splitFences", "registerLanguage", "listLanguages", "injectTheme"]) {
+      expect(typeof (codelight as Record<string, unknown>)[fn], fn).toBe("function");
+    }
   });
 });

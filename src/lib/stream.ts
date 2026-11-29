@@ -1,5 +1,5 @@
 import { plain } from "./engine.js";
-import { getLanguage } from "./languages.js";
+import { getLanguage } from "./registry.js";
 import type { Language, Line, State } from "./types.js";
 
 const resolve = (lang: string | Language | undefined): Language =>

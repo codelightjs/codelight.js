@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defineLanguage, getLanguage, highlight, listLanguages, registerLanguage, tokenize } from "../src/index";
+import { defineLanguage, getLanguage, highlight, listLanguages, registerLanguage, tokenize } from "../src/codelight";
 import { SAMPLES } from "./samples";
 
 /** "type:text" for every highlighted token, so tests read like the code. */

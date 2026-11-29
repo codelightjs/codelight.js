@@ -1,6 +1,6 @@
 import { createElement, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement } from "react";
-import { mount, type CodeView } from "./dom.js";
-import { highlight } from "./stream.js";
+import { mount, type CodeView } from "./lib/dom.js";
+import { highlight } from "./lib/stream.js";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -37,7 +37,8 @@ export function CodeLight({ code, lang, className, ...rest }: CodeLightProps): R
 
   return createElement(
     "pre",
-    { ...rest, className: className ? `cl ${className}` : "cl", "data-lang": lang },
-    createElement("code", { ref, dangerouslySetInnerHTML: initial }),
+    { ...rest, className, "data-lang": lang },
+    // `<pre><code class="cl">`, the same markup highlightAll() produces.
+    createElement("code", { ref, className: "cl", dangerouslySetInnerHTML: initial }),
   );
 }

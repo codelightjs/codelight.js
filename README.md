@@ -1,10 +1,10 @@
 # codelight.js
 
-**Syntax highlighting for code that streams in, like AI chat replies.** Each line is highlighted once, when it's finished. Only the line still being written is redrawn, so long answers don't flicker, don't slow down, and text stays selectable while the reply arrives.
+**Syntax highlighting for code that streams in, like AI chat replies.** Each line is highlighted once, when it's finished. Only the line still being written is redrawn, so long answers don't flicker, don't slow down, and text stays selectable while the reply arrives. It works for code that's already on the page, too.
 
 [![npm version](https://img.shields.io/npm/v/codelight.js.svg)](https://www.npmjs.com/package/codelight.js)
 [![CI](https://github.com/ckgiri/codelight.js/actions/workflows/ci.yml/badge.svg)](https://github.com/ckgiri/codelight.js/actions/workflows/ci.yml)
-[![gzip size](https://img.shields.io/badge/gzip-8%20KB-blue)](https://www.npmjs.com/package/codelight.js)
+[![gzip size](https://img.shields.io/badge/gzip-8.4%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/ckgiri/codelight.js/blob/main/LICENSE)
 
 **[Live demo](https://ckgiri.github.io/codelight.js/)**
@@ -16,38 +16,60 @@
 
 - **Made for streaming.** Each token costs one short line of work, however long the code already is. Re-highlighting the whole block on every token, the usual approach, gets slower as the reply grows.
 - **Copes with half-finished Markdown.** Finds code blocks in a reply that's cut off mid-stream, including a fence that hasn't closed and a closing fence that's only half there.
-- **Tiny, no dependencies.** About 8 KB gzipped with all 20 languages and the theme.
-- **Works anywhere.** React component, plain JavaScript, or one `<script>` tag for Vue, Svelte, or a page with no build step.
-- **Light and dark.** Follows the system setting or your site's dark mode class. Every colour is a CSS variable.
+- **Tiny, no dependencies.** 8.4 KB gzipped with all 20 languages.
+- **Works anywhere.** Two files from a CDN, an npm package for bundlers, or a React component.
+- **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
 
 ## Quick start
 
-**React**
+### On a web page
+
+Add the stylesheet and the script, then highlight the page. Code blocks need a `language-xxx` class (what Markdown renderers already produce) or a `data-lang` attribute.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/codelight.min.js"></script>
+
+<pre><code class="language-python">print("hello")</code></pre>
+
+<script>codelight.highlightAll();</script>
+```
+
+For code that's streaming in, mount a view once and write each chunk as it arrives:
+
+```html
+<pre><code id="answer"></code></pre>
+<script>
+  const view = codelight.mount(document.getElementById("answer"), { lang: "ts" });
+  view.write(chunk); // call as each chunk arrives
+</script>
+```
+
+See [README.CDN.md](README.CDN.md) for every browser file and theme.
+
+### With npm
 
 ```sh
 npm install codelight.js
 ```
 
+```js
+import codelight from "codelight.js";
+import "codelight.js/styles/default.css";
+
+codelight.highlightAll();
+```
+
+### React
+
 ```tsx
 import { CodeLight } from "codelight.js/react";
-import "codelight.js/theme.css";
+import "codelight.js/styles/default.css";
 
 <CodeLight code={partialCode} lang="ts" />
 ```
 
 Pass the whole code so far on every update. Only the new part is highlighted. It renders highlighted HTML on the server too.
-
-**Any page, no build step**
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/codelight.js"></script>
-<pre id="code"></pre>
-<script>
-  codelight.injectTheme();
-  const view = codelight.mount(document.getElementById("code"), { lang: "python" });
-  view.write(chunk); // call as each chunk arrives
-</script>
-```
 
 ## A streaming chat reply
 
@@ -90,27 +112,37 @@ function onChunk(replySoFar) {
 
 ## API
 
+Everything is available as a named import, on the default export (`import codelight from "codelight.js"`), and on the global `codelight` in the browser build.
+
 | Function | What it does |
 |---|---|
+| `highlightAll(root?)` | Highlights every `<pre><code>` in `root` (the whole page by default) that isn't highlighted yet. Waits for the page to load if needed. |
+| `highlightElement(code, lang?)` | Highlights one finished code element in place. |
 | `mount(element, { lang })` | Streams highlighted code into an element. Returns a view with `write(chunk)`, `set(fullText)` and `reset(lang?)`. |
-| `createStream(lang)` | The core, without the DOM. `push(chunk)` returns `{ lines, tail }`: lines finished by this chunk, and the line still being written. |
-| `highlight(code, lang)` | HTML for finished code, to put inside `<pre class="cl">`. |
+| `createStream(lang)` | The streaming core, without the DOM. `push(chunk)` returns `{ lines, tail }`: lines finished by this chunk, and the line still being written. |
+| `highlight(code, lang)` | HTML for finished code, to put inside `<pre><code class="cl">`. |
 | `tokenize(code, lang)` | Tokens for each line: `[{ type: "keyword", text: "const" }, …]`. |
 | `splitFences(markdown)` | Text and code blocks from Markdown that may still be streaming. |
-| `injectTheme()` | Adds the default theme to the page. With a bundler, import `codelight.js/theme.css` instead. |
-| `registerLanguage(name, language, aliases)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
+| `registerLanguage(name, language, aliases?)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
 | `listLanguages()`, `getLanguage(name)` | The languages available. |
-| `<CodeLight code lang />` | React component, from `codelight.js/react`. Any other props go on the `<pre>`. |
+| `injectTheme()` | Adds the default theme without a `<link>`. |
+| `<CodeLight code lang />` | React component, from `codelight.js/react`. Other props go on the `<pre>`. |
 
 ## Languages
 
-JavaScript, TypeScript, JSX, TSX, JSON, Python, Bash, Ruby, PHP, Go, Rust, Java, C, C++, C#, SQL, CSS, YAML, HTML/XML (with `<script>` and `<style>` highlighted inside), and diff.
-
-Common aliases work: `js`, `ts`, `py`, `sh`, `shell`, `zsh`, `console`, `yml`, `rs`, `golang`, `c++`, `cs`, `rb`, `xml`, `svg`, `jsonc`, `postgres`, `scss`, `patch` and more. An unknown language shows as plain text, safely escaped.
+20 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
 
 ## Themes
 
-The default theme follows the system's light or dark setting. To force one, add `cl-dark` or `cl-light` (or `dark`, or `data-theme="dark"`) to the code or any parent. Colours are CSS variables, so a theme is a few lines:
+| Theme | File |
+|---|---|
+| Default: light or dark to match the system | `styles/default.css` |
+| Light | `styles/light.css` |
+| Dark | `styles/dark.css` |
+
+Each has a `.min.css` version. With the default theme, force a mode by adding `cl-light` or `cl-dark` (or `light` / `dark`, or `data-theme="light"` / `"dark"`) to the code or any parent.
+
+Colours are CSS variables, so your own theme is a few lines:
 
 ```css
 .cl {
@@ -123,16 +155,35 @@ The default theme follows the system's light or dark setting. To force one, add 
 }
 ```
 
-Every token is a `<span class="cl-keyword">` (or `cl-string`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted`, `cl-deleted`).
+Tokens are `<span class="cl-keyword">`, or `cl-string`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted`, `cl-deleted`.
+
+## Project layout
+
+| Folder | What's in it |
+|---|---|
+| `src/codelight.ts` | The entry point |
+| `src/lib/` | The tokenizer engine, streaming, DOM views, Markdown fences, themes |
+| `src/languages/` | One file per language |
+| `src/styles/` | Themes |
+| `src/react.ts` | The React component |
+| `build/` | Browser files: `codelight.js`, `codelight.min.js`, `styles/` (made by `npm run build`) |
+| `es/`, `lib/` | ES module and CommonJS builds for bundlers and Node |
+| `docs/` | The demo site, served by GitHub Pages |
+| `tools/` | Build, demo and screenshot scripts |
+| `test/` | Tests |
 
 ## When to use something else
 
 codelight.js is built for code that's still arriving. For other jobs there are better tools:
 
-- **Docs sites and blogs** with finished code: [Shiki](https://shiki.style) gives VS Code-accurate colours for 200+ languages, and [highlight.js](https://highlightjs.org) or [Prism](https://prismjs.com) cover more languages.
+- **Docs sites and blogs** with finished code: [Shiki](https://shiki.style) gives VS Code-accurate colours for 200+ languages, and [highlight.js](https://highlightjs.org) or [Prism](https://prismjs.com) cover far more languages.
 - **A React chat app that already uses Shiki**: [Streamdown](https://streamdown.ai) renders streaming Markdown with Shiki highlighting, and [`@shikijs/stream`](https://shiki.style/packages/stream) streams Shiki itself.
 
 codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 20 languages chat assistants write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
 
