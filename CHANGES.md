@@ -1,5 +1,9 @@
 # Changes
 
+## 1.1.1
+
+- npm homepage link now goes to the website, https://codelightjs.github.io/.
+
 ## 1.1.0
 
 - New npm description and keywords.
