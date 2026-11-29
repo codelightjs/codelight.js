@@ -7,7 +7,7 @@
 [![gzip size](https://img.shields.io/badge/gzip-8.4%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/codelightjs/codelight.js/blob/main/LICENSE)
 
-**[Live demo](https://codelightjs.github.io/codelight.js/)** · **[Documentation](https://github.com/codelightjs/codelight.js/blob/main/docs/README.md)**
+**[Live demo](https://codelightjs.github.io/)** · **[Documentation](https://github.com/codelightjs/codelight.js/blob/main/docs/README.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/streaming-dark.png">
@@ -171,7 +171,7 @@ Tokens are `<span class="cl-keyword">`, or `cl-string`, `cl-comment`, `cl-number
 | `build/` | Browser files: `codelight.js`, `codelight.min.js`, `styles/` (made by `npm run build`) |
 | `es/`, `lib/` | ES module and CommonJS builds for bundlers and Node |
 | `docs/` | Documentation |
-| `demo/` | The demo site, published to GitHub Pages |
+| `demo/` | The demo page, published at [codelightjs.github.io](https://codelightjs.github.io/) |
 | `tools/` | Build, demo and screenshot scripts |
 | `test/` | Tests |
 
