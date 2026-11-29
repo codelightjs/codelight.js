@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
 
   <div class="hero">
     <h1>Syntax highlighting that keeps up with <span>live code</span>.</h1>
-    <p class="lead">Each line is highlighted once, when it's finished, and only the line still being written is redrawn. No flicker, no slowdown as the code grows, no dependencies.</p>
+    <p class="lead">Very fast and lightweight. Each line is highlighted once, and only the line being written gets updated, so it stays fast even when the code is long. No flicker, no dependencies.</p>
   </div>
 
   <div class="chat">
@@ -127,7 +127,7 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
     <div class="stats">
       <div class="stat win"><b id="s-cl">0</b><small>lines highlighted by codelight.js</small></div>
       <div class="stat"><b id="s-naive">0</b><small>lines if every update re-highlighted the whole block</small></div>
-      <div class="stat"><b id="s-x">–</b><small>less work, and finished lines are never redrawn</small></div>
+      <div class="stat"><b id="s-x">–</b><small>less work, and finished lines never change</small></div>
     </div>
   </div>
 
@@ -143,7 +143,7 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
       </div>
       <div class="card">
         <h3>Code that's streaming in</h3>
-        <p>Mount a view once, then write each chunk as it arrives. Finished lines are never redrawn. The chat above works this way.</p>
+        <p>Mount a view once, then write each chunk as it arrives. Finished lines never change. The chat above works this way.</p>
         <div class="snippet"><pre><code class="language-js">const view = codelight.mount(codeElement, { lang: "py" });
 
 stream.on("data", (chunk) =&gt; view.write(chunk));</code></pre></div>

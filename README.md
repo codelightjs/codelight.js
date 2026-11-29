@@ -11,7 +11,7 @@
 
 **Syntax highlighting that keeps up with live code.** Each line highlighted once, no flicker, no dependencies.
 
-Very fast and lightweight: only the line still being written is redrawn, so updates stay quick however long the code gets, and text stays selectable while it changes. It works for code that's already on the page, too.
+Very fast and lightweight. Only the line being written gets updated, so it stays fast even when the code is long. You can still select and copy text while it changes. It also works for code that's already on the page.
 
 [![npm version](https://img.shields.io/npm/v/codelight.js.svg)](https://www.npmjs.com/package/codelight.js)
 [![CI](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml/badge.svg)](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml)
