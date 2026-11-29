@@ -1,5 +1,10 @@
 # Changes
 
+## 1.1.0
+
+- New npm description and keywords.
+- README: codelight.js logo, light and dark.
+
 ## 1.0.0
 
 First release.
