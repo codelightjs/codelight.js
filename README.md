@@ -9,7 +9,9 @@
 
 # codelight.js
 
-**Syntax highlighting for code that streams in, like AI chat replies.** Each line is highlighted once, when it's finished. Only the line still being written is redrawn, so long answers don't flicker, don't slow down, and text stays selectable while the reply arrives. It works for code that's already on the page, too.
+**Syntax highlighting that keeps up with live code.** Each line highlighted once, no flicker, no dependencies.
+
+Very fast and lightweight: only the line still being written is redrawn, so updates stay quick however long the code gets, and text stays selectable while it changes. It works for code that's already on the page, too.
 
 [![npm version](https://img.shields.io/npm/v/codelight.js.svg)](https://www.npmjs.com/package/codelight.js)
 [![CI](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml/badge.svg)](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml)
@@ -20,11 +22,11 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/streaming-dark.png">
-  <img alt="An AI chat reply streaming in, with a TypeScript code block highlighted line by line as it arrives" src="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/streaming.png">
+  <img alt="A TypeScript code block being highlighted line by line as it arrives" src="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/streaming.png">
 </picture>
 
-- **Made for streaming.** Each token costs one short line of work, however long the code already is. Re-highlighting the whole block on every token, the usual approach, gets slower as the reply grows.
-- **Copes with half-finished Markdown.** Finds code blocks in a reply that's cut off mid-stream, including a fence that hasn't closed and a closing fence that's only half there.
+- **Keeps up with live code.** Each update costs one short line of work, however long the code already is. Re-highlighting the whole block on every update, the usual approach, gets slower as the code grows.
+- **Copes with half-finished Markdown.** Finds code blocks in Markdown that's still arriving, including a fence that hasn't closed and a closing fence that's only half there.
 - **Tiny, no dependencies.** 8.4 KB gzipped with all 19 languages.
 - **Works anywhere.** Two files from a CDN, an npm package for bundlers, or a React component.
 - **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
