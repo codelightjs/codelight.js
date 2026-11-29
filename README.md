@@ -7,7 +7,7 @@
 [![gzip size](https://img.shields.io/badge/gzip-8.4%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/ckgiri/codelight.js/blob/main/LICENSE)
 
-**[Live demo](https://ckgiri.github.io/codelight.js/)** · **[Documentation](docs/README.md)**
+**[Live demo](https://ckgiri.github.io/codelight.js/)** · **[Documentation](https://github.com/ckgiri/codelight.js/blob/main/docs/README.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/codelight.js/main/assets/streaming-dark.png">
