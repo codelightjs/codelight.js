@@ -21,13 +21,13 @@
   ],
   "license": "MIT",
   "author": "CK Giri <ckgdev@gmail.com>",
-  "homepage": "https://github.com/ckgiri/codelight.js#readme",
+  "homepage": "https://github.com/codelightjs/codelight.js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ckgiri/codelight.js.git"
+    "url": "git+https://github.com/codelightjs/codelight.js.git"
   },
   "bugs": {
-    "url": "https://github.com/ckgiri/codelight.js/issues"
+    "url": "https://github.com/codelightjs/codelight.js/issues"
   },
   "type": "module",
   "sideEffects": false,

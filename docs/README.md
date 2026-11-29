@@ -17,4 +17,4 @@ codelight.js highlights code as it streams in, like an AI chat reply, and also c
 - [Supported languages](../SUPPORTED_LANGUAGES.md): names and aliases.
 - [CDN files](../README.CDN.md): browser files and URLs.
 
-Try it in the [live demo](https://ckgiri.github.io/codelight.js/).
+Try it in the [live demo](https://codelightjs.github.io/codelight.js/).

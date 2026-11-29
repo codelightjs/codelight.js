@@ -3,7 +3,7 @@ import { transformSync } from "esbuild";
 import { defineConfig, type Options } from "tsup";
 
 const { version } = JSON.parse(readFileSync("./package.json", "utf8")) as { version: string };
-const banner = `/*! codelight.js ${version} | MIT License | https://github.com/ckgiri/codelight.js */`;
+const banner = `/*! codelight.js ${version} | MIT License | https://github.com/codelightjs/codelight.js */`;
 const shared: Options = { target: "es2020", loader: { ".css": "text" }, banner: { js: banner } };
 
 /** build/styles/<theme>.css plus a minified <theme>.min.css. */

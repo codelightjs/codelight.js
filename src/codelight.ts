@@ -1,6 +1,6 @@
 /*!
   codelight.js — syntax highlighting for code that streams in, like AI chat replies.
-  MIT License · https://github.com/ckgiri/codelight.js
+  MIT License · https://github.com/codelightjs/codelight.js
 */
 import { highlightAll, highlightElement } from "./lib/auto.js";
 import { mount } from "./lib/dom.js";
