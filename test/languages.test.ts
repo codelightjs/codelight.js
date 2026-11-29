@@ -185,8 +185,8 @@ describe("Other languages", () => {
 });
 
 describe("languages and aliases", () => {
-  it("has 20 languages and resolves common aliases", () => {
-    expect(listLanguages()).toHaveLength(20);
+  it("has 19 languages plus plain text, and resolves common aliases", () => {
+    expect(listLanguages().filter((l) => l !== "plaintext")).toHaveLength(19);
     for (const alias of ["js", "jsx", "ts", "py", "sh", "shell", "zsh", "console", "yml", "rs", "golang", "c++", "cs", "rb", "xml", "svg", "jsonc", "postgres", "scss", "patch", "TS", " Python "]) {
       expect(getLanguage(alias), alias).toBeDefined();
     }

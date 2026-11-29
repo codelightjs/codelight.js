@@ -16,7 +16,7 @@
 
 - **Made for streaming.** Each token costs one short line of work, however long the code already is. Re-highlighting the whole block on every token, the usual approach, gets slower as the reply grows.
 - **Copes with half-finished Markdown.** Finds code blocks in a reply that's cut off mid-stream, including a fence that hasn't closed and a closing fence that's only half there.
-- **Tiny, no dependencies.** 8.4 KB gzipped with all 20 languages.
+- **Tiny, no dependencies.** 8.4 KB gzipped with all 19 languages.
 - **Works anywhere.** Two files from a CDN, an npm package for bundlers, or a React component.
 - **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
 
@@ -132,7 +132,7 @@ Full details: [API reference](https://github.com/codelightjs/codelight.js/blob/m
 
 ## Languages
 
-20 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
+19 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
 
 ## Themes
 
@@ -182,7 +182,7 @@ codelight.js is built for code that's still arriving. For other jobs there are b
 - **Docs sites and blogs** with finished code: [Shiki](https://shiki.style) gives VS Code-accurate colours for 200+ languages, and [highlight.js](https://highlightjs.org) or [Prism](https://prismjs.com) cover far more languages.
 - **A React chat app that already uses Shiki**: [Streamdown](https://streamdown.ai) renders streaming Markdown with Shiki highlighting, and [`@shikijs/stream`](https://shiki.style/packages/stream) streams Shiki itself.
 
-codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 20 languages chat assistants write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
+codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 19 languages chat assistants write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
 
 ## Contributing
 

@@ -58,22 +58,33 @@ select{border:1px solid var(--border);background:var(--bg);color:var(--text);bor
 .stat.win b{color:var(--good)}
 section{padding:34px 0 0}
 h2{font-size:22px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{min-width:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:16px}
 .card h3{margin:0 0 6px;font-size:16px}
 .card p{margin:0;color:var(--muted);font-size:14.5px}
 .snippet{margin:10px 0 0;border:1px solid var(--border);border-radius:10px;overflow:auto}
 .snippet pre{margin:0;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .snippet pre code.cl{padding:12px 14px}
-.langs{display:flex;flex-wrap:wrap;gap:6px}
-.langs span{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--surface)}
+.section-lead{color:var(--muted);margin:-4px 0 14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.langs button{border:1px solid var(--border);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;background:var(--surface);color:var(--text);cursor:pointer}
+.langs button:hover{border-color:var(--muted)}
+.langs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.example{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.example pre{margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.example pre code.cl{padding:14px 16px;min-height:330px}
+.example textarea{display:none}
 footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
 @media (max-width:720px){
-  .grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .example pre code.cl{min-height:0}
   .stats{grid-template-columns:1fr}
   .msg.user{max-width:92%}
   nav .hide-sm{display:none}
   .messages{padding:12px;min-height:380px}
+}
+@media (max-width:380px){
+  nav .hide-xs{display:none}
 }
 </style>
 </head>
@@ -86,7 +97,7 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
     </a>
     <nav>
       <button class="btn" id="theme" type="button" aria-label="Switch theme">◐ <span class="hide-sm" id="theme-label">Auto</span></button>
-      <a class="btn" href="https://www.npmjs.com/package/codelight.js">npm</a>
+      <a class="btn hide-xs" href="https://www.npmjs.com/package/codelight.js">npm</a>
       <a class="btn primary" href="https://github.com/codelightjs/codelight.js">GitHub</a>
     </nav>
   </header>
@@ -159,11 +170,289 @@ for (const part of splitFences(replySoFar)) {
 
   <section>
     <h2>Languages</h2>
-    <div class="langs" id="langs"></div>
+    <p class="section-lead">19 languages, all in the one 8 KB file. Pick one to see it highlighted.</p>
+    <div class="langs" id="langs" role="toolbar" aria-label="Languages"></div>
+    <div class="example">
+      <div class="block-head"><span id="ex-name"></span><span id="ex-aliases"></span></div>
+      <pre><code id="ex-code"></code></pre>
+
+<textarea data-lang="javascript">import { useState } from "react";
+
+export function Counter({ start = 0 }) {
+  const [count, setCount] = useState(start);
+  // Each click adds one
+  return (
+    <button className="counter" onClick={() => setCount(count + 1)}>
+      Clicked {count} times
+    </button>
+  );
+}</textarea>
+<textarea data-lang="typescript">interface User {
+  id: number;
+  name: string;
+  email?: string;
+}
+
+/** Fetches a user, or null if there isn't one. */
+export async function getUser(id: number): Promise<User | null> {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) return null;
+  return (await res.json()) as User;
+}</textarea>
+<textarea data-lang="tsx">type Props = { items: string[]; onPick?: (item: string) => void };
+
+export const List = ({ items, onPick }: Props) => (
+  <ul className="list">
+    {items.map((item) => (
+      <li key={item} onClick={() => onPick?.(item)}>
+        {item}
+      </li>
+    ))}
+  </ul>
+);</textarea>
+<textarea data-lang="json">{
+  "name": "my-app",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": { "codelight.js": "^0.1.0" },
+  "tags": ["demo", null, 42, false]
+}</textarea>
+<textarea data-lang="python">from dataclasses import dataclass
+
+
+@dataclass
+class Invoice:
+    """An invoice with line items."""
+    customer: str
+    items: list[tuple[str, float]]
+
+    def total(self, tax: float = 0.18) -> float:
+        subtotal = sum(price for _, price in self.items)
+        return round(subtotal * (1 + tax), 2)  # GST included
+
+
+invoice = Invoice("Asha", [("Hosting", 499.0), ("Domain", 899.0)])
+print(f"{invoice.customer} owes ₹{invoice.total():,.2f}")</textarea>
+<textarea data-lang="bash">#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_DIR="/var/backups/$(date +%F)"
+mkdir -p "$BACKUP_DIR"
+
+for db in users orders; do
+  echo "Backing up $db"
+  pg_dump --no-owner "$db" | gzip > "$BACKUP_DIR/$db.sql.gz"
+done
+
+echo "Done: ${BACKUP_DIR}" # keep 7 days</textarea>
+<textarea data-lang="ruby">class Order < ApplicationRecord
+  belongs_to :customer
+  validates :total, numericality: { greater_than: 0 }
+
+  def paid?
+    status == :paid # set by the payment webhook
+  end
+
+  def self.recent(limit = 10)
+    order(created_at: :desc).limit(limit)
+  end
+end</textarea>
+<textarea data-lang="php"><?php
+namespace App\Http;
+
+final class Greeter
+{
+    public function __construct(private string $name) {}
+
+    public function greet(int $times = 1): string
+    {
+        // Repeat the greeting
+        return str_repeat("Hello, {$this->name}! ", $times);
+    }
+}</textarea>
+<textarea data-lang="go">package main
+
+import (
+	"fmt"
+	"net/http"
+)
+
+func handler(w http.ResponseWriter, r *http.Request) {
+	name := r.URL.Query().Get("name")
+	if name == "" {
+		name = "world"
+	}
+	fmt.Fprintf(w, "Hello, %s!", name)
+}
+
+func main() {
+	http.HandleFunc("/", handler)
+	http.ListenAndServe(":8080", nil)
+}</textarea>
+<textarea data-lang="rust">use std::collections::HashMap;
+
+#[derive(Debug, Default)]
+struct Inventory<'a> {
+    items: HashMap<&'a str, u32>,
+}
+
+impl<'a> Inventory<'a> {
+    fn add(&mut self, name: &'a str, qty: u32) {
+        *self.items.entry(name).or_insert(0) += qty;
+    }
+}
+
+fn main() {
+    let mut inv = Inventory::default();
+    inv.add("apple", 3);
+    println!("{:?}", inv);
+}</textarea>
+<textarea data-lang="java">import java.util.List;
+
+public record Point(int x, int y) {
+    public double distance() {
+        return Math.sqrt(x * x + y * y);
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+
+    public static void main(String[] args) {
+        List.of(new Point(3, 4)).forEach(System.out::println);
+    }
+}</textarea>
+<textarea data-lang="c">#include <stdio.h>
+#include <string.h>
+
+#define MAX_NAME 32
+
+/* Reverses a string in place. */
+void reverse(char *s) {
+    size_t n = strlen(s);
+    for (size_t i = 0; i < n / 2; i++) {
+        char t = s[i];
+        s[i] = s[n - 1 - i];
+        s[n - 1 - i] = t;
+    }
+}
+
+int main(void) {
+    char name[MAX_NAME] = "codelight";
+    reverse(name);
+    printf("%s\n", name);
+    return 0;
+}</textarea>
+<textarea data-lang="cpp">#include <iostream>
+#include <vector>
+
+template <typename T>
+T sum(const std::vector<T>& values) {
+    T total{};
+    for (const auto& v : values) total += v;
+    return total;
+}
+
+int main() {
+    std::vector<int> nums{1, 2, 3, 4};
+    std::cout << "Sum: " << sum(nums) << std::endl;
+    return 0;
+}</textarea>
+<textarea data-lang="csharp">using System.Linq;
+
+public record Product(string Name, decimal Price);
+
+public static class Cart
+{
+    // Ignores free items
+    public static decimal Total(IEnumerable<Product> items) =>
+        items.Where(p => p.Price > 0).Sum(p => p.Price);
+
+    public static string Label(Product p) => $"{p.Name}: {p.Price:C}";
+}</textarea>
+<textarea data-lang="sql">-- Top customers this year
+SELECT c.name, COUNT(o.id) AS orders, SUM(o.total) AS revenue
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.created_at >= '2026-01-01'
+  AND o.status <> 'cancelled'
+GROUP BY c.name
+HAVING SUM(o.total) > 1000
+ORDER BY revenue DESC
+LIMIT 10;</textarea>
+<textarea data-lang="css">:root {
+  --brand: #6d28d9;
+}
+
+/* Primary button */
+.button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: var(--brand);
+  color: white;
+  transition: transform 150ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .button { width: 100%; }
+}</textarea>
+<textarea data-lang="yaml">name: CI
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest # Linux runner
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci && npm test</textarea>
+<textarea data-lang="xml"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Menu</title>
+  <style>
+    .title { font-family: system-ui; }
+  </style>
+</head>
+<body>
+  <!-- Today's special -->
+  <h1 class="title">Fish &amp;amp; chips</h1>
+  <script>
+    document.querySelector(".title").textContent += "!";
+  </script>
+</body>
+</html></textarea>
+<textarea data-lang="diff">--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,6 +1,6 @@
+ export const config = {
+-  retries: 3,
++  retries: 5,
+   timeout: 10_000,
+-  debug: true,
++  debug: false,
+ };</textarea>
+    </div>
   </section>
 
   <footer>
-    MIT licensed · Built by <a href="https://github.com/ckgiri">CK Giri</a> · <a href="https://github.com/codelightjs/codelight.js">Source on GitHub</a>
+    MIT licensed · Built by <a href="https://github.com/ckgiri">CK Giri</a> · <a href="https://github.com/codelightjs/codelight.js">Source on GitHub</a> · <a href="https://www.npmjs.com/package/codelight.js">npm</a>
   </footer>
 </div>
 
@@ -330,7 +619,28 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
   codelight.highlightAll(document.querySelector("section"));
-  $("langs").innerHTML = listLanguages().filter((l) => l !== "plaintext").map((l) => `<span>${l}</span>`).join("");
+  /* ── Language examples ── */
+  const NAMES = {
+    javascript: ["JavaScript", "js, jsx, mjs"], typescript: ["TypeScript", "ts, mts"], tsx: ["TSX", ""],
+    json: ["JSON", "jsonc, json5"], python: ["Python", "py"], bash: ["Bash", "sh, shell, zsh, console"],
+    ruby: ["Ruby", "rb"], php: ["PHP", ""], go: ["Go", "golang"], rust: ["Rust", "rs"], java: ["Java", ""],
+    c: ["C", "h"], cpp: ["C++", "c++, cc, hpp"], csharp: ["C#", "cs, c#"], sql: ["SQL", "postgres, mysql, sqlite"],
+    css: ["CSS", "scss, less"], yaml: ["YAML", "yml"], xml: ["HTML / XML", "html, svg, vue"], diff: ["Diff", "patch"],
+  };
+  const samples = {};
+  for (const t of document.querySelectorAll(".example textarea")) samples[t.dataset.lang] = t.value;
+  const langs = listLanguages().filter((l) => samples[l]);
+  const showLanguage = (lang) => {
+    const code = $("ex-code");
+    code.textContent = samples[lang];
+    codelight.highlightElement(code, lang);
+    $("ex-name").textContent = NAMES[lang]?.[0] ?? lang;
+    $("ex-aliases").textContent = NAMES[lang]?.[1] ? `lang="${lang}" · also ${NAMES[lang][1]}` : `lang="${lang}"`;
+    for (const b of $("langs").children) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  };
+  $("langs").innerHTML = langs.map((l) => `<button type="button" data-lang="${l}" aria-pressed="false">${NAMES[l]?.[0] ?? l}</button>`).join("");
+  $("langs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLanguage(b.dataset.lang); };
+  showLanguage("python");
 
   /* ── A tiny Markdown renderer for the text between code blocks ── */
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

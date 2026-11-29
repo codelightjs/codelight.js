@@ -1,6 +1,6 @@
 # Supported languages
 
-All 20 are in every build. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
+All 19 are in every build. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
 
 | Language | Name | Aliases |
 |---|---|---|

@@ -1,7 +1,7 @@
 {
   "name": "codelight.js",
   "version": "0.1.0",
-  "description": "Syntax highlighting for code that streams in, like AI chat replies. Finished lines are never re-highlighted, so long answers don't flicker or slow down. Zero dependencies, 20 languages, vanilla JS, React or a script tag.",
+  "description": "Syntax highlighting for code that streams in, like AI chat replies. Finished lines are never re-highlighted, so long answers don't flicker or slow down. Zero dependencies, 19 languages, vanilla JS, React or a script tag.",
   "keywords": [
     "syntax-highlighting",
     "highlight",

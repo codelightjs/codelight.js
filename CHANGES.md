@@ -8,7 +8,7 @@ First release.
 - `highlightAll` and `highlightElement` for code that's already on the page.
 - `splitFences` finds code blocks in Markdown that's still streaming, including unclosed and half-typed fences.
 - `<CodeLight>` React component, with server rendering.
-- 20 languages: JavaScript, TypeScript, JSX/TSX, JSON, Python, Bash, Ruby, PHP, Go, Rust, Java, C, C++, C#, SQL, CSS, YAML, HTML/XML and diff.
+- 19 languages: JavaScript, TypeScript, JSX/TSX, JSON, Python, Bash, Ruby, PHP, Go, Rust, Java, C, C++, C#, SQL, CSS, YAML, HTML/XML and diff.
 - Themes: default (follows the system), light and dark. Every colour is a CSS variable and meets WCAG AA contrast.
 - Browser files `build/codelight.js` and `build/codelight.min.js` with a global `codelight`; ES module (`es/`) and CommonJS (`lib/`) builds.
 - No dependencies, 8.4 KB gzipped.
