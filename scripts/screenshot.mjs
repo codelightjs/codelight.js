@@ -1,4 +1,4 @@
-// Screenshots of the real demo page (site/), mid-stream and finished, light and dark.
+// Screenshots of the real demo page (docs/), mid-stream and finished, light and dark.
 // Usage: npm run demo && node scripts/screenshot.mjs
 import { createRequire } from "node:module";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -6,7 +6,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const puppeteer = createRequire(root + "package.json")("puppeteer-core");
 const EDGE = process.env.BROWSER_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-const url = pathToFileURL(root + "site/index.html").href;
+const url = pathToFileURL(root + "docs/index.html").href;
 
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true });
 const errors = [];

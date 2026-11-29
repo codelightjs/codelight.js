@@ -81,7 +81,8 @@
     "release:minor": "npm version minor && git push --follow-tags",
     "release:major": "npm version major && git push --follow-tags",
     "screenshot": "npm run build && node scripts/screenshot.mjs",
-    "demo": "npm run build && node scripts/build-demo.mjs"
+    "demo": "npm run build && node scripts/build-demo.mjs",
+    "version": "npm run demo && git add docs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

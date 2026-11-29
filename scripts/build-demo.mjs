@@ -1,11 +1,9 @@
-// Builds the demo site into site/: the page plus the browser build and theme from dist/.
-// Usage: npm run build && node scripts/build-demo.mjs   (GitHub Pages publishes site/)
-import { copyFileSync, mkdirSync } from "node:fs";
+// Copies the browser build and theme into docs/, which GitHub Pages serves (Settings → Pages → main /docs).
+// Usage: npm run demo   (builds first). Commit docs/ afterwards so the live demo uses the new build.
+import { copyFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-mkdirSync(root + "site", { recursive: true });
-copyFileSync(root + "demo/index.html", root + "site/index.html");
-copyFileSync(root + "dist/codelight.min.js", root + "site/codelight.min.js");
-copyFileSync(root + "dist/theme.css", root + "site/theme.css");
-console.log("Demo built in site/");
+copyFileSync(root + "dist/codelight.min.js", root + "docs/codelight.min.js");
+copyFileSync(root + "dist/theme.css", root + "docs/theme.css");
+console.log("Demo updated in docs/");
