@@ -1,8 +1,8 @@
 node_modules/
-es/
-lib/
-build/
-dist/
+/es/
+/lib/
+/build/
+/dist/
 *.tgz
 .npmrc
 # The demo's copies of the browser files are made by `npm run demo` and in the Pages workflow.
