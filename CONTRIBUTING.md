@@ -9,7 +9,7 @@ npm install
 npm test          # tests
 npm run typecheck # types
 npm run build     # es/, lib/ and build/
-npm run demo      # build, then copy the browser files into docs/ (open docs/index.html)
+npm run demo      # build, then copy the browser files into demo/ (open demo/index.html)
 ```
 
 ## Adding or fixing a language
@@ -29,4 +29,5 @@ Rules of thumb:
 
 - One change per pull request, with tests.
 - `npm test` and `npm run typecheck` must pass.
-- Don't commit `es/`, `lib/` or `build/`. `docs/` is updated on release.
+- Don't commit `es/`, `lib/`, `build/`, or the browser files `npm run demo` copies into `demo/`.
+- Documentation lives in `docs/`. Update it with any change to the API.

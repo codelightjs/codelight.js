@@ -217,3 +217,30 @@ describe("highlight", () => {
     }
   });
 });
+
+describe("examples from the docs", () => {
+  it("the Lua example in docs/languages.md", () => {
+    const lua = defineLanguage({
+      lineComment: ["--"],
+      blockComment: [["--[[", "]]"]],
+      strings: [{ open: '"' }, { open: "'" }, { open: "[[", close: "]]", multiline: true, escape: false }],
+      keywords: "and break do else elseif end for function goto if in local not or repeat return then until while",
+      constants: "true false nil",
+      builtins: "print pairs ipairs require",
+    });
+    registerLanguage("lua", lua, ["luau"]);
+    expect(tokens("--[[ block\nstill ]] local x = nil -- note\nprint([[a\nb]])", "luau")).toEqual([
+      "comment:--[[ block",
+      "comment:still ]]",
+      "keyword:local",
+      "operator:=",
+      "constant:nil",
+      "comment:-- note",
+      "function:print",
+      "punctuation:(",
+      "string:[[a",
+      "string:b]]",
+      "punctuation:)",
+    ]);
+  });
+});

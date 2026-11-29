@@ -7,7 +7,7 @@
 [![gzip size](https://img.shields.io/badge/gzip-8.4%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/ckgiri/codelight.js/blob/main/LICENSE)
 
-**[Live demo](https://ckgiri.github.io/codelight.js/)**
+**[Live demo](https://ckgiri.github.io/codelight.js/)** · **[Documentation](docs/README.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/codelight.js/main/assets/streaming-dark.png">
@@ -45,7 +45,7 @@ For code that's streaming in, mount a view once and write each chunk as it arriv
 </script>
 ```
 
-See [README.CDN.md](README.CDN.md) for every browser file and theme.
+See [README.CDN.md](https://github.com/ckgiri/codelight.js/blob/main/README.CDN.md) for every browser file and theme.
 
 ### With npm
 
@@ -128,9 +128,11 @@ Everything is available as a named import, on the default export (`import codeli
 | `injectTheme()` | Adds the default theme without a `<link>`. |
 | `<CodeLight code lang />` | React component, from `codelight.js/react`. Other props go on the `<pre>`. |
 
+Full details: [API reference](https://github.com/ckgiri/codelight.js/blob/main/docs/api.md) · [Streaming guide](https://github.com/ckgiri/codelight.js/blob/main/docs/streaming.md) · [Writing a language](https://github.com/ckgiri/codelight.js/blob/main/docs/languages.md) · [How it works](https://github.com/ckgiri/codelight.js/blob/main/docs/how-it-works.md)
+
 ## Languages
 
-20 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
+20 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](https://github.com/ckgiri/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
 
 ## Themes
 
@@ -168,7 +170,8 @@ Tokens are `<span class="cl-keyword">`, or `cl-string`, `cl-comment`, `cl-number
 | `src/react.ts` | The React component |
 | `build/` | Browser files: `codelight.js`, `codelight.min.js`, `styles/` (made by `npm run build`) |
 | `es/`, `lib/` | ES module and CommonJS builds for bundlers and Node |
-| `docs/` | The demo site, served by GitHub Pages |
+| `docs/` | Documentation |
+| `demo/` | The demo site, published to GitHub Pages |
 | `tools/` | Build, demo and screenshot scripts |
 | `test/` | Tests |
 
@@ -183,7 +186,7 @@ codelight.js is the small option: no dependencies, no WebAssembly, any framework
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](https://github.com/ckgiri/codelight.js/blob/main/CONTRIBUTING.md). Security issues: [SECURITY.md](https://github.com/ckgiri/codelight.js/blob/main/SECURITY.md).
 
 ## License
 

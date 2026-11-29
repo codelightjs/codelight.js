@@ -133,12 +133,7 @@ export function defineLanguage(def: LanguageDef): Language {
             continue scan;
           }
         }
-        for (const p of def.lineComment ?? []) {
-          if (line.startsWith(p, i)) {
-            out.add("comment", line.slice(i));
-            break scan;
-          }
-        }
+        // Block comments first, so an opener like Lua's `--[[` wins over the `--` line comment.
         for (const [o, c] of def.blockComment ?? []) {
           if (!line.startsWith(o, i)) continue;
           const end = line.indexOf(c, i + o.length);
@@ -150,6 +145,12 @@ export function defineLanguage(def: LanguageDef): Language {
           out.add("comment", line.slice(i, end + c.length));
           i = end + c.length;
           continue scan;
+        }
+        for (const p of def.lineComment ?? []) {
+          if (line.startsWith(p, i)) {
+            out.add("comment", line.slice(i));
+            break scan;
+          }
         }
         for (const s of strings) {
           if (!line.startsWith(s.open, i)) continue;

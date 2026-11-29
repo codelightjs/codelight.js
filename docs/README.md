@@ -1,0 +1,20 @@
+# codelight.js documentation
+
+codelight.js highlights code as it streams in, like an AI chat reply, and also code that's already on the page.
+
+## Guides
+
+- [Getting started](getting-started.md): add it to a page, a bundler project or React.
+- [Streaming](streaming.md): highlight code and Markdown replies as they arrive.
+- [React](react.md): the `<CodeLight>` component and react-markdown.
+- [Themes](themes.md): the built-in themes, CSS variables and token classes.
+- [Writing a language](languages.md): add or change a language.
+
+## Reference
+
+- [API](api.md): every function and type.
+- [How it works](how-it-works.md): the line-by-line tokenizer and why streaming stays cheap.
+- [Supported languages](../SUPPORTED_LANGUAGES.md): names and aliases.
+- [CDN files](../README.CDN.md): browser files and URLs.
+
+Try it in the [live demo](https://ckgiri.github.io/codelight.js/).
