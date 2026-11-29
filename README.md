@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://codelightjs.github.io/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/logo-dark.svg">
+      <img src="https://raw.githubusercontent.com/codelightjs/codelight.js/main/assets/logo.svg" alt="codelight.js" width="330">
+    </picture>
+  </a>
+</p>
+
 # codelight.js
 
 **Syntax highlighting for code that streams in, like AI chat replies.** Each line is highlighted once, when it's finished. Only the line still being written is redrawn, so long answers don't flicker, don't slow down, and text stays selectable while the reply arrives. It works for code that's already on the page, too.
