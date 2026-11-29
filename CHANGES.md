@@ -1,5 +1,9 @@
 # Changes
 
+## 1.2.0
+
+- README: new introduction in simpler words: syntax highlighting that keeps up with live code.
+
 ## 1.1.1
 
 - npm homepage link now goes to the website, https://codelightjs.github.io/.
