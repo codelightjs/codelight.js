@@ -17,24 +17,24 @@ Unminified `.css` versions of each theme are next to them.
 ## jsDelivr
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/styles/default.min.css">
-<script src="https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/build/codelight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.0.0/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.0.0/build/codelight.min.js"></script>
 ```
 
 ## unpkg
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/codelight.js@0.1.0/build/styles/default.min.css">
-<script src="https://unpkg.com/codelight.js@0.1.0/build/codelight.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/codelight.js@1.0.0/build/styles/default.min.css">
+<script src="https://unpkg.com/codelight.js@1.0.0/build/codelight.min.js"></script>
 ```
 
-Pin a version (`@0.1.0`) in production so an update never changes your page unexpectedly. `https://cdn.jsdelivr.net/npm/codelight.js` with no path also serves `build/codelight.min.js`.
+Pin a version (`@1.0.0`) in production so an update never changes your page unexpectedly. `https://cdn.jsdelivr.net/npm/codelight.js` with no path also serves `build/codelight.min.js`.
 
 ## ES module
 
 ```html
 <script type="module">
-  import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@0.1.0/es/codelight.js";
+  import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@1.0.0/es/codelight.js";
   codelight.highlightAll();
 </script>
 ```
