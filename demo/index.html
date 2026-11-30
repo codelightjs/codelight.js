@@ -25,28 +25,9 @@
 <!-- highlight.js, only for the side-by-side comparison -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{
-  --bg:#ffffff;--surface:#f6f8fa;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#cf222e;--accent-2:#953800;
-  --user:#ddf4ff;--good:#1a7f37;--radius:12px;
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#010409;--surface:#0d1117;--border:#30363d;--text:#e6edf3;--muted:#9198a1;--accent:#ff7b72;--accent-2:#ffa657;--user:#0c2d6b;--good:#3fb950;
-}}
-:root[data-theme="dark"]{--bg:#010409;--surface:#0d1117;--border:#30363d;--text:#e6edf3;--muted:#9198a1;--accent:#ff7b72;--accent-2:#ffa657;--user:#0c2d6b;--good:#3fb950}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);line-height:1.55}
-a{color:inherit}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
-.brand b{color:var(--accent)}
-.brand svg{flex:none}
-nav{display:flex;gap:8px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Page-specific styles. Colours, header and footer are in site.css. */
 .hero{padding:28px 0 18px;text-align:center}
 h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
 h1 span{color:var(--accent);white-space:nowrap}
@@ -161,7 +142,6 @@ h2{font-size:22px;margin:0 0 12px}
 .options{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .options label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .options input{accent-color:var(--accent);width:16px;height:16px}
-footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
 @media (max-width:720px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .vs{grid-template-columns:minmax(0,1fr)}
@@ -170,27 +150,44 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
   .example pre code.cl{min-height:0}
   .stats{grid-template-columns:1fr}
   .msg.user{max-width:92%}
-  nav .hide-sm{display:none}
   .messages{padding:12px;min-height:380px}
-}
-@media (max-width:380px){
-  nav .hide-xs{display:none}
 }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <a class="brand" href="./">
+<body data-page="home">
+<!--HEADER:START (from partials/header.html by tools/build-demo.mjs)-->
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="codelight.js home">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#11141a"/><path d="M9 11l-4 5 4 5M23 11l4 5-4 5" stroke="#ff7aa8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#ffb86b"/></svg>
       <span>codelight<b>.js</b></span>
+      <span class="version">v1.5.1</span>
     </a>
-    <nav>
-      <button class="btn" id="theme" type="button" aria-label="Switch theme">◐ <span class="hide-sm" id="theme-label">Auto</span></button>
-      <a class="btn hide-xs" href="https://www.npmjs.com/package/codelight.js">npm</a>
-      <a class="btn primary" href="https://github.com/codelightjs/codelight.js">GitHub</a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="./#use" data-page="start">Get started</a>
+      <a href="./#supported-languages" data-page="languages">Languages</a>
+      <a href="compare.html" data-page="compare">Compare</a>
+      <a href="benchmark.html" data-page="benchmark">Benchmark</a>
+      <a href="https://github.com/codelightjs/codelight.js/tree/main/docs">Docs</a>
+      <a href="about.html" data-page="about">About</a>
     </nav>
-  </header>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      <a class="btn primary gh" href="https://github.com/codelightjs/codelight.js">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<!--HEADER:END-->
+<main id="main" class="wrap">
 
   <div class="hero">
     <a class="news" href="https://github.com/codelightjs/codelight.js/blob/main/CHANGES.md"><b>New in 1.4</b> <span class="news-long">50+ languages, terminal sessions, HTTP and Mermaid</span><span class="news-short">50+ languages</span> <span aria-hidden="true">→</span></a>
@@ -1373,10 +1370,59 @@ End Sub</textarea>
     </div>
   </section>
 
-  <footer>
-    MIT licensed · Built by <a href="https://github.com/ckgiri">CK Giri</a> · <a href="https://github.com/codelightjs/codelight.js">Source on GitHub</a> · <a href="https://www.npmjs.com/package/codelight.js">npm</a>
-  </footer>
-</div>
+</main>
+<!--FOOTER:START (from partials/footer.html by tools/build-demo.mjs)-->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="./">
+          <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#11141a"/><path d="M9 11l-4 5 4 5M23 11l4 5-4 5" stroke="#ff7aa8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#ffb86b"/></svg>
+          <span>codelight<b>.js</b></span>
+        </a>
+        <p>Syntax highlighting that keeps up with live code. Very fast, lightweight, no dependencies.</p>
+        <code class="footer-install">npm i codelight.js</code>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="./#try">Live demo</a></li>
+          <li><a href="./#use">Get started</a></li>
+          <li><a href="./#supported-languages">Languages</a></li>
+          <li><a href="compare.html">Compare</a></li>
+          <li><a href="benchmark.html">Benchmark</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Docs</h2>
+        <ul>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/getting-started.md">Getting started</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/api.md">API</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/streaming.md">Streaming</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/react.md">React</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/themes.md">Themes</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md">Switching from highlight.js</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js">GitHub</a></li>
+          <li><a href="https://www.npmjs.com/package/codelight.js">npm</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/CHANGES.md">Changelog</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/issues">Report an issue</a></li>
+          <li><a href="https://github.com/codelightjs/codelight.js/blob/main/SECURITY.md">Security</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 <a href="https://github.com/ckgiri">CK Giri</a> · MIT licence</span>
+      <span>v1.5.1 · <a href="llms.txt">llms.txt</a></span>
+    </div>
+  </div>
+</footer>
+<!--FOOTER:END-->
 
 <!-- The replies the demo streams. Plain text, exactly as an LLM would send it. -->
 <script type="text/plain" id="r-ts">
@@ -1510,6 +1556,7 @@ Here's a simple profile card:
 The card uses CSS grid, so everything stays centred without extra wrappers.
 </script>
 
+<script src="site.js"></script>
 <script src="codelight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
 <script>
@@ -1523,22 +1570,6 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     deploy: "Deploy my Node app from GitHub Actions?",
     web: "Make me a profile card in HTML and CSS.",
   };
-
-  /* ── Theme toggle: auto → light → dark ── */
-  const modes = ["auto", "light", "dark"];
-  let mode = "auto";
-  try { mode = localStorage.getItem("cl-theme") || "auto"; } catch {}
-  const applyTheme = () => {
-    if (mode === "auto") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", mode);
-    $("theme-label").textContent = mode[0].toUpperCase() + mode.slice(1);
-  };
-  $("theme").onclick = () => {
-    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
-    try { localStorage.setItem("cl-theme", mode); } catch {}
-    applyTheme();
-  };
-  applyTheme();
 
   /* ── Copy the install command ── */
   $("copy-install").onclick = async (e) => {
