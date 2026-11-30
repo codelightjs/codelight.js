@@ -1,5 +1,9 @@
 # Changes
 
+## 1.6.1
+
+- Smaller: the theme CSS embedded for `injectTheme()` and `themeCss` is now minified. `codelight.min.js` goes from 17.1 KB to 16.9 KB gzipped. Nothing else changes.
+
 ## 1.6.0
 
 - **Automatic language detection,** as an optional add-on so the main file stays small. Load `build/detect.min.js` after `codelight.min.js`, or `import "codelight.js/detect"` (8.9 KB gzipped). Then:
