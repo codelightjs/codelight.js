@@ -1,5 +1,15 @@
 # Changes
 
+## 1.6.0
+
+- **Automatic language detection,** as an optional add-on so the main file stays small. Load `build/detect.min.js` after `codelight.min.js`, or `import "codelight.js/detect"` (8.9 KB gzipped). Then:
+  - `highlightAll()` detects the language of blocks that don't name one. `highlightAll({ detect: false })` turns it off.
+  - `"auto"` works as a language everywhere: `highlight(code, "auto")`, `mount(el, { lang: "auto" })`, `<CodeLight lang="auto">`, `class="language-auto"`. While code streams in, it switches language once, as soon as the language is clear.
+  - `highlightAuto(code)` returns `{ lang, html, confidence }`, and `detectLanguage(code)` returns `{ lang, confidence, secondBest }`. Both take `{ subset: [...] }`.
+- When it isn't sure, it answers plain text instead of guessing. On 158 held-out snippets it was right 91% of the time and never wrong. See [docs/detection.md](docs/detection.md).
+- Without the add-on, nothing changes: unlabelled code stays plain text.
+- Fix: `highlightAll()` no longer takes over a block that `mount()` is streaming into. Before, calling `highlightAll()` while the page was still loading and then `mount()` (as in the CodePen example) replaced the live code, and each later `write()` threw an error.
+
 ## 1.5.1
 
 - The docs, demo and examples use the standard names again: `highlightAll()`, `highlightElement()`, `registerLanguage()` and `listLanguages()`, the same as highlight.js and Prism.

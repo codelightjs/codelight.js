@@ -1,12 +1,18 @@
 import { addCopyButton } from "./copy.js";
+import { detectLanguage } from "./detector.js";
 import type { LineOptions } from "./lines.js";
 import { highlight } from "./stream.js";
 
 export interface LightUpOptions extends LineOptions {
   /** Add a Copy button to each `<pre>`. */
   copyButton?: boolean;
-  /** Use this language instead of the one named on the element. */
+  /** Use this language instead of the one named on the element. `"auto"` detects it. */
   lang?: string;
+  /**
+   * Detect the language of blocks that don't name one. On by default. Blocks it isn't sure about stay
+   * plain text. Set to `false` to show every unlabelled block as plain text, as before 1.6.
+   */
+  detect?: boolean;
 }
 
 /** The same as {@link LightUpOptions}, under the name used before 1.5. */
@@ -30,10 +36,15 @@ const skipped = (code: Element): boolean => SKIP.test(code.className) || SKIP.te
 /** Highlights one code element in place, from its text. */
 function lightBlock(code: Element, options: LightUpOptions): void {
   if (skipped(code)) return;
-  const lang = options.lang ?? languageOf(code);
+  const text = code.textContent ?? "";
+  let lang = options.lang ?? languageOf(code);
+  if (lang.toLowerCase() === "auto" || (!lang && options.detect !== false)) {
+    lang = detectLanguage(text).lang;
+    if (lang === "plaintext") lang = "";
+  }
   const lineNumbers = options.lineNumbers ?? attr(code, "data-line-numbers") != null;
   const highlightLines = options.highlightLines ?? attr(code, "data-highlight-lines") ?? undefined;
-  code.innerHTML = highlight(code.textContent ?? "", lang, { lineNumbers, highlightLines });
+  code.innerHTML = highlight(text, lang, { lineNumbers, highlightLines });
   code.classList.add("cl");
   code.setAttribute("data-cl", lang);
   if (options.copyButton) addCopyButton(code);
@@ -49,6 +60,7 @@ const isNode = (x: unknown): x is ParentNode => !!x && typeof (x as ParentNode).
  * - Options go last, or first on their own: `lightUp({ lineNumbers: true, copyButton: true })`.
  *
  * The language comes from `data-lang` or a `language-xxx` (or `lang-xxx`) class unless `options.lang` is given.
+ * With the detection add-on (`codelight.js/detect`), blocks that name no language are detected.
  * Blocks marked `nohighlight`, `no-highlight` or `language-none` are left alone.
  * `data-line-numbers` and `data-highlight-lines="2,4-6"` on the code or its `<pre>` work like the options.
  * Highlighted blocks get the `cl` class and `data-cl`, so calling it again skips them.

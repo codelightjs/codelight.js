@@ -21,6 +21,7 @@ Options for both:
 | `lineNumbers` | Number the lines. Same as a `data-line-numbers` attribute on the `<pre>` or `<code>`. |
 | `highlightLines` | Lines to highlight: `"3"`, `"1,4-6"`, `5` or `[1, 4]`. Same as `data-highlight-lines="1,4-6"`. |
 | `copyButton` | Add a Copy button to each `<pre>`. |
+| `detect` | Detect the language of blocks that don't name one, when the [detection add-on](detection.md) is loaded. On by default; `false` turns it off. |
 
 ```js
 codelight.highlightAll({ lineNumbers: true, copyButton: true });
@@ -88,6 +89,26 @@ HTML for one line of tokens.
 Escapes `&`, `<`, `>` and `"`.
 
 `lang` can be a name, an alias, or a `Language` object. An unknown name gives plain, escaped text.
+
+## Automatic language detection
+
+These need the detection add-on: `import "codelight.js/detect"`, or `build/detect.min.js` after `codelight.min.js`. Without it, detection always answers `"plaintext"`. See [Automatic language detection](detection.md).
+
+### `highlightAuto(code, options?) → { lang, html, confidence }`
+
+Detects the language and highlights the code. `options`: `subset` (languages to choose from) plus `lineNumbers` and `highlightLines`.
+
+### `detectLanguage(code, options?) → { lang, confidence, secondBest? }`
+
+Only the detection. `lang` is `"plaintext"` when no language is clearly ahead. `confidence` is from 0 to 1.
+
+### `"auto"` as a language
+
+`highlight(code, "auto")`, `tokenize(code, "auto")`, `mount(el, { lang: "auto" })`, `<CodeLight lang="auto">` and `class="language-auto"` all detect the language. `highlightAll()` detects blocks that don't name a language; `highlightAll({ detect: false })` turns that off.
+
+### `setDetector(detector)`
+
+Used by the add-on to plug in its rules. You don't need to call it.
 
 ## Languages
 

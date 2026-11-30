@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import codelight, { addLanguage, defineLanguage, getLanguage, highlightAll, highlightElement, languages, lightUp, listLanguages, registerLanguage } from "../src/codelight";
+import "../src/detect";
+import codelight, { addLanguage, defineLanguage, getLanguage, highlight, highlightAll, highlightAuto, highlightElement, languages, lightUp, listLanguages, registerLanguage } from "../src/codelight";
 
 describe("lightUp", () => {
   it("with no arguments, highlights every pre > code on the page", () => {
@@ -40,6 +41,33 @@ describe("lightUp", () => {
     expect(document.querySelectorAll(".cl-ln")).toHaveLength(2);
     expect(document.querySelector(".cl-mark")?.getAttribute("data-line")).toBe("2");
     expect(document.querySelector(".cl-copy")).not.toBeNull();
+  });
+});
+
+describe("automatic language detection", () => {
+  it("detects blocks that don't name a language, and leaves unclear ones plain", () => {
+    document.body.innerHTML = [
+      "<pre><code>def add(a, b):\n    return a + b</code></pre>",
+      "<pre><code>Just a note.</code></pre>",
+      '<pre><code class="language-auto">SELECT id FROM users WHERE active = 1;</code></pre>',
+    ].join("");
+    highlightAll();
+    expect([...document.querySelectorAll("code")].map((c) => c.getAttribute("data-cl"))).toEqual(["python", "", "sql"]);
+  });
+
+  it("can be turned off", () => {
+    document.body.innerHTML = "<pre><code>def add(a, b):\n    return a + b</code></pre>";
+    highlightAll({ detect: false });
+    expect(document.querySelector("code")!.getAttribute("data-cl")).toBe("");
+  });
+
+  it("highlightAuto returns the language, HTML and confidence; highlight takes 'auto'", () => {
+    const r = highlightAuto("fn main() {\n    let mut n = 0;\n    println!(\"{}\", n);\n}");
+    expect(r.lang).toBe("rust");
+    expect(r.html).toContain('<span class="cl-keyword">fn</span>');
+    expect(r.confidence).toBeGreaterThan(0.5);
+    expect(highlight("#!/bin/bash\necho hi", "auto")).toBe(highlight("#!/bin/bash\necho hi", "bash"));
+    expect(highlightAuto("x = 1").lang).toBe("plaintext");
   });
 });
 

@@ -8,6 +8,7 @@ Every npm release is on jsDelivr and unpkg. No build step, no install.
 |---|---|
 | `build/codelight.min.js` | The script for production. Defines a global `codelight`. 16 KB gzipped, 50+ languages. |
 | `build/codelight.js` | The same, unminified, for reading and debugging. |
+| `build/detect.min.js` | Optional: [automatic language detection](docs/detection.md) for code with no language tag. Load it after `codelight.min.js`. 8.9 KB gzipped. |
 | `build/styles/default.min.css` | Default theme: light or dark to match the system. |
 | `build/styles/light.min.css` | Light theme. |
 | `build/styles/dark.min.css` | Dark theme. |
@@ -40,6 +41,12 @@ Unminified `.css` versions of each theme are next to them.
 ```
 
 ## Using it
+
+To detect the language of blocks without a `language-xxx` class, add the detection add-on:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/detect.min.js"></script>
+```
 
 Highlight code that's already on the page:
 

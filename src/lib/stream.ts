@@ -1,3 +1,4 @@
+import { detectLanguage, type DetectOptions } from "./detector.js";
 import { plain } from "./engine.js";
 import { parseLines, wantsLines, wrapLine, type LineOptions } from "./lines.js";
 import { getLanguage } from "./registry.js";
@@ -19,9 +20,12 @@ export function renderLine(line: Line): string {
   return html;
 }
 
-/** Tokens for every line of `code`. */
+/** `"auto"` means: detect the language from the code. */
+const isAuto = (lang: unknown): boolean => typeof lang === "string" && lang.trim().toLowerCase() === "auto";
+
+/** Tokens for every line of `code`. `lang` can be `"auto"` to detect it. */
 export function tokenize(code: string, lang?: string | Language): Line[] {
-  const language = resolve(lang);
+  const language = resolve(isAuto(lang) ? detectLanguage(code).lang : lang);
   let state: State = null;
   return code.split("\n").map((raw) => {
     const r = language.tokenizeLine(raw.replace(/\r$/, ""), state);
@@ -30,9 +34,29 @@ export function tokenize(code: string, lang?: string | Language): Line[] {
   });
 }
 
+/** The result of {@link highlightAuto}. */
+export interface AutoResult {
+  /** The language detected, or `"plaintext"` if it wasn't clear. */
+  lang: string;
+  /** Highlighted HTML, the same as `highlight(code, lang)`. */
+  html: string;
+  /** How sure the detection is, from 0 to 1. */
+  confidence: number;
+}
+
+/**
+ * Detects the language and highlights the code. The standard name used by highlight.js.
+ * `subset` limits the guess to some languages: `highlightAuto(code, { subset: ["js", "py"] })`.
+ */
+export function highlightAuto(code: string, options: DetectOptions & LineOptions = {}): AutoResult {
+  const { lang, confidence } = detectLanguage(code, options);
+  return { lang, html: highlight(code, lang, options), confidence };
+}
+
 /**
  * Highlighted HTML for finished code, to put inside `<pre><code class="cl">`. With `lineNumbers` or
  * `highlightLines`, each line is wrapped in `<span class="cl-line" data-line="n">`.
+ * `lang` can be `"auto"` to detect it.
  */
 export function highlight(code: string, lang?: string | Language, options?: LineOptions): string {
   const lines = tokenize(code, lang).map(renderLine);

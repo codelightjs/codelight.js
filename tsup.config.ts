@@ -18,8 +18,11 @@ function buildStyles() {
 
 export default defineConfig([
   // es/: ES modules for bundlers. lib/: CommonJS for require().
-  { ...shared, entry: { codelight: "src/codelight.ts", react: "src/react.ts" }, format: ["esm"], outDir: "es", dts: true, splitting: true, platform: "neutral", external: ["react"], clean: true },
-  { ...shared, entry: { codelight: "src/codelight.ts", react: "src/react.ts" }, format: ["cjs"], outDir: "lib", dts: true, splitting: true, platform: "neutral", external: ["react"], clean: true },
+  { ...shared, entry: { codelight: "src/codelight.ts", react: "src/react.ts", detect: "src/detect.ts" }, format: ["esm"], outDir: "es", dts: true, splitting: true, platform: "neutral", external: ["react"], clean: true },
+  { ...shared, entry: { codelight: "src/codelight.ts", react: "src/react.ts", detect: "src/detect.ts" }, format: ["cjs"], outDir: "lib", dts: true, splitting: true, platform: "neutral", external: ["react"], clean: true },
+  // build/detect.min.js: the detection add-on for <script> tags, plugging into the global `codelight`.
+  { ...shared, entry: { detect: "src/detect.browser.ts" }, format: ["iife"], outDir: "build", platform: "browser", outExtension: () => ({ js: ".js" }) },
+  { ...shared, entry: { "detect.min": "src/detect.browser.ts" }, format: ["iife"], outDir: "build", platform: "browser", minify: true, outExtension: () => ({ js: ".js" }) },
   // build/: files for <script> tags and CDNs, exposing a global `codelight`.
   { ...shared, entry: { codelight: "src/codelight.ts" }, format: ["iife"], globalName: "codelight", outDir: "build", platform: "browser", outExtension: () => ({ js: ".js" }), clean: true },
   {

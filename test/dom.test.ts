@@ -4,7 +4,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { highlight, injectTheme, mount } from "../src/codelight";
+import "../src/detect";
+import { highlight, highlightAll, injectTheme, mount } from "../src/codelight";
 import { CodeLight } from "../src/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -24,6 +25,43 @@ describe("mount", () => {
         '<span class="cl-line"><span class="cl-keyword">let</span> b <span class="cl-operator">=</span> <span class="cl-string">\'x\'</span><span class="cl-punctuation">;</span></span>',
       ].join("\n"),
     );
+  });
+
+  it('detects the language with lang: "auto", switching once', () => {
+    const code = document.createElement("code");
+    const view = mount(code, { lang: "auto", lineNumbers: true });
+    expect(view.lang).toBe("plaintext");
+    const text = "def total(items):\n    return sum(i.price for i in items)\n\nprint(total([]))\n";
+    for (const ch of text) view.write(ch);
+    expect(view.lang).toBe("python");
+    expect(code.getAttribute("data-cl")).toBe("python");
+    expect(code.textContent).toBe(text);
+    expect(code.querySelector(".cl-keyword")!.textContent).toBe("def");
+    expect([...code.querySelectorAll(".cl-line")].map((l) => l.getAttribute("data-line"))).toEqual(["1", "2", "3", "4", "5"]);
+    view.set("$ npm test\nok\n"); // new text: detect again
+    expect(view.lang).toBe("shellsession");
+  });
+
+  it('keeps plain text with lang: "auto" when the language never becomes clear', () => {
+    const code = document.createElement("code");
+    const view = mount(code, { lang: "auto" });
+    view.write("Shopping list:\n".repeat(30));
+    expect(view.lang).toBe("plaintext");
+    view.write("const a = 1;\nconsole.log(a);\n"); // too late: detection has stopped
+    expect(view.lang).toBe("plaintext");
+  });
+
+  it("is left alone by a later highlightAll()", () => {
+    document.body.innerHTML = '<pre><code id="live"></code></pre><pre><code class="language-js">let a</code></pre>';
+    const live = document.getElementById("live")!;
+    const view = mount(live, { lang: "python" });
+    view.write("def f():\n");
+    highlightAll(document.body);
+    view.write("    return 1\n");
+    expect(live.getAttribute("data-cl")).toBe("python");
+    expect(live.textContent).toBe("def f():\n    return 1\n");
+    expect(document.querySelector(".language-js")!.getAttribute("data-cl")).toBe("js");
+    document.body.innerHTML = "";
   });
 
   it("never touches a finished line again", () => {

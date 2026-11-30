@@ -18,7 +18,7 @@ Add a theme and the script, then call `highlightAll()`:
 1. a `data-lang` attribute on the `<code>` or its `<pre>`, or
 2. a `language-xxx` class on the `<code>`, which is what Markdown renderers produce.
 
-Code with no language is still given the theme's colours and background, as plain text. Each highlighted element gets the `cl` class and a `data-cl` attribute (set to its language), so calling `highlightAll()` again skips it.
+Code with no language is still given the theme's colours and background, as plain text. To detect its language instead, add the [detection add-on](detection.md). Each highlighted element gets the `cl` class and a `data-cl` attribute (set to its language), so calling `highlightAll()` again skips it.
 
 To highlight only part of the page, for example after adding new content, pass a root element:
 

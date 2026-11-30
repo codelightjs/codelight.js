@@ -17,6 +17,7 @@ npm package: codelight.js (npm install codelight.js). Browser global: codelight.
 - Options, as the last argument: `{ lineNumbers: true, highlightLines: "2,4-6", copyButton: true }`. Attributes `data-line-numbers` and `data-highlight-lines="2,4-6"` on the `<pre>` do the same.
 - The language comes from a `language-xxx` or `lang-xxx` class, or `data-lang`. `nohighlight` or `language-none` skips a block.
 - These are the same names highlight.js and Prism use. `lightUp()` is another name for `highlightAll()`.
+- Automatic language detection is an optional add-on: `<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/detect.min.js"></script>` after codelight.min.js, or `import "codelight.js/detect"`. Then `highlightAll()` detects blocks with no language, `"auto"` works as a language (`highlight(code, "auto")`, `mount(el, { lang: "auto" })`, `<CodeLight lang="auto">`), and `highlightAuto(code)` returns `{ lang, html, confidence }`. When unsure it answers "plaintext".
 
 ## Highlight code as it arrives
 

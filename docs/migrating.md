@@ -58,6 +58,7 @@ codelight.js uses the same names, so existing code keeps running.
 | `hljs.highlight(code, { language: "js" }).value` | `Prism.highlight(code, Prism.languages.js, "js")` | `codelight.highlight(code, "js")` |
 | `hljs.registerLanguage(name, fn)` | `Prism.languages[name] = …` | `codelight.registerLanguage(name, language)` |
 | `hljs.listLanguages()` | `Object.keys(Prism.languages)` | `codelight.listLanguages()` |
+| `hljs.highlightAuto(code).value` | | `codelight.highlightAuto(code).html`, with the [detection add-on](detection.md) |
 
 `highlight()` returns the HTML string directly, not an object.
 
@@ -74,6 +75,6 @@ codelight.js uses the same names, so existing code keeps running.
 ## 5. What's different
 
 - **Themes:** highlight.js and Prism themes don't apply, because codelight.js uses its own class names (`cl-keyword`, `cl-string`…). Use the built-in light, dark or default theme, or set a few [CSS variables](themes.md).
-- **No automatic language detection yet.** A block with no language is shown as plain text in the theme's colours. Add a `language-xxx` class.
+- **Automatic language detection is an add-on.** highlight.js detects unlabelled blocks by default. In codelight.js, add `detect.min.js` (or `import "codelight.js/detect"`) and `highlightAll()` does the same; `highlightAuto(code)` works too. It shows plain text when it isn't sure, rather than guessing. See [Automatic language detection](detection.md).
 - **Fewer languages:** 50+ against highlight.js's 190+ and Prism's 297. Check the [list](../SUPPORTED_LANGUAGES.md) before switching a site with unusual languages.
 - **What you gain:** code that streams in (AI replies, live editors) is highlighted without flicker, about 4.4× faster than re-highlighting with highlight.js. See [Streaming](streaming.md) and the [benchmark](benchmark.md).

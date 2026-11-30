@@ -152,6 +152,7 @@ Everything is available as a named import, on the default export (`import codeli
 | `splitFences(markdown)` | Text and code blocks from Markdown that may still be streaming. |
 | `registerLanguage(name, language, aliases?)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
 | `listLanguages()`, `getLanguage(name)` | The languages available. |
+| `highlightAuto(code)`, `detectLanguage(code)` | Detect the language of code with no tag. Needs the optional [detection add-on](https://github.com/codelightjs/codelight.js/blob/main/docs/detection.md); `"auto"` then works as a language everywhere. |
 | `injectTheme()` | Adds the default theme without a `<link>`. |
 | `<CodeLight code lang />` | React component, from `codelight.js/react`. Also takes `lineNumbers`, `highlightLines` and `copyButton`. Other props go on the `<pre>`. |
 
@@ -168,6 +169,8 @@ Full details: [API reference](https://github.com/codelightjs/codelight.js/blob/m
 ## Languages
 
 50+ languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML, CSS, Kotlin, Swift, Dart, Lua, R, Terraform, Dockerfile, HTTP, Mermaid and LaTeX, plus terminal sessions. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
+
+No language tag? Add the optional [detection add-on](https://github.com/codelightjs/codelight.js/blob/main/docs/detection.md) (`build/detect.min.js`, or `import "codelight.js/detect"`, 8.9 KB). It gets 91% of unseen snippets right and shows plain text rather than guessing wrong.
 
 ## Themes
 

@@ -8,6 +8,7 @@ codelight.js highlights code as it streams in, like an AI chat reply, and also c
 - [Streaming](streaming.md): highlight code and Markdown replies as they arrive.
 - [React](react.md): the `<CodeLight>` component and react-markdown.
 - [Themes](themes.md): the built-in themes, CSS variables and token classes.
+- [Automatic language detection](detection.md): the optional add-on for code with no language tag.
 - [Writing a language](languages.md): add or change a language.
 
 ## Reference

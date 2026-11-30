@@ -38,7 +38,11 @@
     "url": "https://github.com/codelightjs/codelight.js/issues"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./es/detect.js",
+    "./lib/detect.cjs",
+    "./build/*.js"
+  ],
   "main": "./lib/codelight.cjs",
   "module": "./es/codelight.js",
   "types": "./es/codelight.d.ts",
@@ -63,6 +67,16 @@
       "require": {
         "types": "./lib/react.d.cts",
         "default": "./lib/react.cjs"
+      }
+    },
+    "./detect": {
+      "import": {
+        "types": "./es/detect.d.ts",
+        "default": "./es/detect.js"
+      },
+      "require": {
+        "types": "./lib/detect.d.cts",
+        "default": "./lib/detect.cjs"
       }
     },
     "./styles/*": "./build/styles/*",
