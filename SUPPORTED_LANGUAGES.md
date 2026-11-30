@@ -1,6 +1,6 @@
 # Supported languages
 
-All 50 are in every build. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
+All 50 are in every build, and aliases cover dialects like JSX, Vue, Svelte, Sass, Less, MySQL and VB.NET. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
 
 | Language | Name | Aliases |
 |---|---|---|
