@@ -90,17 +90,22 @@
     "release:minor": "npm version minor && git push --follow-tags",
     "release:major": "npm version major && git push --follow-tags",
     "screenshot": "npm run demo && node tools/screenshot.mjs",
-    "demo": "npm run build && node tools/build-demo.mjs"
+    "demo": "npm run build && node tools/build-demo.mjs",
+    "bench": "npm run build && node tools/bench/run.mjs"
   },
   "devDependencies": {
+    "@shikijs/stream": "^4.6.0",
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.27.7",
     "happy-dom": "^21.0.4",
+    "highlight.js": "^11.12.0",
+    "prismjs": "^1.30.0",
     "puppeteer-core": "^25.19.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shiki": "^4.6.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
