@@ -93,6 +93,27 @@ h2{font-size:22px;margin:0 0 12px}
 .snippet{margin:10px 0 0;border:1px solid var(--border);border-radius:10px;overflow:auto}
 .snippet pre{margin:0;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .snippet pre code.cl{padding:12px 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;border-bottom:1px solid var(--border)}
+.tabs button{font:inherit;font-size:14.5px;border:1px solid transparent;border-bottom:0;background:none;color:var(--muted);padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;margin-bottom:-1px}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected="true"]{background:var(--surface);border-color:var(--border);color:var(--text);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
+.panel{border:1px solid var(--border);border-top:0;border-radius:0 0 var(--radius) var(--radius);background:var(--surface);padding:6px 18px 18px}
+.panel h3{font-size:16px;margin:18px 0 8px}
+.panel p{margin:8px 0;color:var(--muted);font-size:15px}
+.panel :not(pre)>code,.notes code,.section-lead code{background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:.88em}
+.notes{margin:16px 0 0;padding:0 0 0 18px;display:grid;gap:8px;color:var(--muted);font-size:14.5px}
+.notes b{color:var(--text);font-weight:600}
+.notes li,.panel p{min-width:0;overflow-wrap:anywhere}
+.langs-title{font-size:20px;margin:34px 0 6px}
+.lang-search{display:flex;flex-direction:column;gap:6px;max-width:420px;margin:4px 0 14px;font-size:14px;color:var(--muted)}
+.lang-search input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.lang-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.lang-list li{background:var(--surface);padding:9px 12px;font-size:14px;line-height:1.4}
+.lang-list b{font-weight:600}
+.lang-list span{display:block;color:var(--muted);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.lang-none{margin-top:10px;color:var(--muted)}
+@media (max-width:900px){.lang-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.lang-list{grid-template-columns:minmax(0,1fr)}.tabs button{padding:8px 10px;font-size:13.5px}.panel{padding:4px 12px 14px}}
 .section-lead{color:var(--muted);margin:-4px 0 14px}
 .langs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .langs button{border:1px solid var(--border);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;background:var(--surface);color:var(--text);cursor:pointer}
@@ -353,40 +374,203 @@ export const handler = cached(cache, async (url) => {
   </section>
 
   <section id="use">
-    <h2>Use it</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>Code already on the page</h3>
-        <p>Add two files and every <code>&lt;pre&gt;&lt;code class="language-xxx"&gt;</code> block is highlighted. No build step. The code boxes on this page work this way.</p>
-        <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"&gt;&lt;/script&gt;
-&lt;script&gt;codelight.highlightAll();&lt;/script&gt;</code></pre></div>
-      </div>
-      <div class="card">
-        <h3>Code that's streaming in</h3>
-        <p>Mount a view once, then write each chunk as it arrives. Finished lines never change. The chat above works this way.</p>
-        <div class="snippet"><pre><code class="language-js">const view = codelight.mount(codeElement, { lang: "py" });
+    <h2>Get started</h2>
+    <p class="section-lead">Pick how you're using it. Every option works with the same 50+ languages and themes.</p>
 
-stream.on("data", (chunk) =&gt; view.write(chunk));</code></pre></div>
-      </div>
-      <div class="card">
-        <h3>React</h3>
-        <p><code>npm install codelight.js</code>, then pass the whole reply on every update. Only the new part is highlighted.</p>
-        <div class="snippet"><pre><code class="language-tsx">import { CodeLight } from "codelight.js/react";
+    <div class="tabs" role="tablist" aria-label="Ways to use codelight.js">
+      <button type="button" role="tab" id="tab-basic" aria-controls="panel-basic" aria-selected="true">Basic usage</button>
+      <button type="button" role="tab" id="tab-cdn" aria-controls="panel-cdn" aria-selected="false">CDN</button>
+      <button type="button" role="tab" id="tab-npm" aria-controls="panel-npm" aria-selected="false">npm &amp; bundlers</button>
+      <button type="button" role="tab" id="tab-react" aria-controls="panel-react" aria-selected="false">React</button>
+      <button type="button" role="tab" id="tab-node" aria-controls="panel-node" aria-selected="false">Node &amp; servers</button>
+      <button type="button" role="tab" id="tab-live" aria-controls="panel-live" aria-selected="false">Live code</button>
+      <button type="button" role="tab" id="tab-options" aria-controls="panel-options" aria-selected="false">Options</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-basic" aria-labelledby="tab-basic">
+      <h3>1. Add the stylesheet and the script</h3>
+      <div class="snippet"><pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  ...
+  &lt;script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"&gt;&lt;/script&gt;
+  &lt;script&gt;codelight.highlightAll();&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+
+      <h3>2. Mark up your code</h3>
+      <p>Put the code in a <code>&lt;code&gt;</code> inside a <code>&lt;pre&gt;</code>, and name the language with a <code>language-xxx</code> class, the way the HTML spec recommends. Markdown renderers already produce this.</p>
+      <div class="snippet"><pre><code class="language-html">&lt;pre&gt;&lt;code class="language-css"&gt;p { color: red }&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
+      <p>A <code>data-lang</code> attribute on the <code>&lt;pre&gt;</code> or <code>&lt;code&gt;</code> works too: <code>&lt;pre data-lang="python"&gt;</code>. Any name or alias from the list below is fine.</p>
+
+      <ul class="notes">
+        <li><b>Escape <code>&lt;</code> and <code>&amp;</code></b> inside code, as <code>&amp;lt;</code> and <code>&amp;amp;</code>, or the browser reads them as HTML before codelight.js sees them.</li>
+        <li><b>No language?</b> The block still gets the theme's colours and background, as plain text.</li>
+        <li><b>Added code later?</b> Call <code>codelight.highlightAll(element)</code> for just that part of the page. Blocks already highlighted are skipped, so calling it again is safe.</li>
+        <li><b>One block at a time:</b> <code>codelight.highlightElement(codeElement, "ts")</code>.</li>
+      </ul>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-cdn" aria-labelledby="tab-cdn" hidden>
+      <h3>jsDelivr</h3>
+      <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"&gt;&lt;/script&gt;</code></pre></div>
+      <h3>unpkg</h3>
+      <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://unpkg.com/codelight.js@1.x/build/styles/default.min.css"&gt;
+&lt;script src="https://unpkg.com/codelight.js@1.x/build/codelight.min.js"&gt;&lt;/script&gt;</code></pre></div>
+      <h3>As an ES module</h3>
+      <div class="snippet"><pre><code class="language-html">&lt;script type="module"&gt;
+  import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@1.x/es/codelight.js";
+  codelight.highlightAll();
+&lt;/script&gt;</code></pre></div>
+      <ul class="notes">
+        <li><b><code>@1.x</code></b> always loads the newest 1.x release, which never has breaking changes. To lock an exact version, use it instead, for example <code>@1.4.0</code>.</li>
+        <li><b>Themes:</b> <code>default.min.css</code> follows the system's light or dark setting. <code>light.min.css</code> and <code>dark.min.css</code> are always light or always dark.</li>
+        <li><b>All 50+ languages are in the one file</b> (16 KB gzipped), so there's nothing else to load.</li>
+      </ul>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-npm" aria-labelledby="tab-npm" hidden>
+      <h3>Install</h3>
+      <div class="snippet"><pre><code class="language-console">$ npm install codelight.js</code></pre></div>
+      <h3>Import</h3>
+      <div class="snippet"><pre><code class="language-js">import codelight from "codelight.js";
 import "codelight.js/styles/default.css";
 
-&lt;CodeLight code={partialCode} lang="ts" /&gt;</code></pre></div>
-      </div>
-      <div class="card">
-        <h3>Markdown replies</h3>
-        <p>Find code blocks in a reply that's still streaming, including a fence that hasn't closed yet.</p>
-        <div class="snippet"><pre><code class="language-js">import { splitFences } from "codelight.js";
+codelight.highlightAll();</code></pre></div>
+      <p>Named imports work too, and TypeScript types are included:</p>
+      <div class="snippet"><pre><code class="language-ts">import { highlight, highlightAll, mount, splitFences } from "codelight.js";</code></pre></div>
+      <ul class="notes">
+        <li><b>Works with any bundler,</b> such as Vite, webpack or esbuild: ES modules and CommonJS are both included.</li>
+        <li><b>No dependencies</b>, so it adds nothing else to your bundle.</li>
+      </ul>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-react" aria-labelledby="tab-react" hidden>
+      <h3>The component</h3>
+      <div class="snippet"><pre><code class="language-tsx">import { CodeLight } from "codelight.js/react";
+import "codelight.js/styles/default.css";
+
+export function Answer({ code }: { code: string }) {
+  return &lt;CodeLight code={code} lang="ts" lineNumbers copyButton /&gt;;
+}</code></pre></div>
+      <ul class="notes">
+        <li><b>Pass the whole code on every update.</b> Only the new part is highlighted, and finished lines are never re-rendered, so it's made for code that streams in.</li>
+        <li><b>Server rendering:</b> the first render is already highlighted HTML, so code is coloured before any JavaScript runs.</li>
+        <li><b>With react-markdown:</b> return <code>&lt;CodeLight&gt;</code> from its <code>code</code> component. See the <a href="https://github.com/codelightjs/codelight.js/blob/main/docs/react.md">React guide</a>.</li>
+      </ul>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-node" aria-labelledby="tab-node" hidden>
+      <h3>Highlight to an HTML string</h3>
+      <p>Useful for static sites, emails, AMP pages and anything that can't run JavaScript in the browser.</p>
+      <div class="snippet"><pre><code class="language-js">const { highlight } = require("codelight.js");
+
+const code = "const data = 1;";
+const html = `&lt;pre&gt;&lt;code class="cl"&gt;${highlight(code, "js")}&lt;/code&gt;&lt;/pre&gt;`;</code></pre></div>
+      <ul class="notes">
+        <li><b>Every language is already loaded.</b> There's no separate step to load languages.</li>
+        <li><b>Include a theme</b> (<code>codelight.js/styles/default.css</code>) on the page that shows the HTML.</li>
+        <li><b>Line numbers on the server:</b> <code>highlight(code, "js", { lineNumbers: true })</code>.</li>
+      </ul>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden>
+      <h3>Code that keeps changing</h3>
+      <p>For AI replies, live editors and logs: mount a view once, then write each chunk as it arrives. Finished lines never change. The chat at the top of this page works this way.</p>
+      <div class="snippet"><pre><code class="language-js">const view = codelight.mount(document.querySelector("#answer"), { lang: "python" });
+
+for await (const chunk of response) {
+  view.write(chunk);
+}</code></pre></div>
+      <h3>A Markdown reply</h3>
+      <p><code>splitFences</code> finds the code blocks in a reply that's still arriving, including a fence that hasn't closed yet.</p>
+      <div class="snippet"><pre><code class="language-js">import { mount, splitFences } from "codelight.js";
 
 for (const part of splitFences(replySoFar)) {
-  if (part.type === "code") views[i].set(part.code);
+  if (part.type === "code") views[i].set(part.code); // only the new text is highlighted
 }</code></pre></div>
-      </div>
+      <ul class="notes">
+        <li><b>Have the whole text, not chunks?</b> Call <code>view.set(text)</code> on every update; only the new part is written.</li>
+        <li>More in the <a href="https://github.com/codelightjs/codelight.js/blob/main/docs/streaming.md">streaming guide</a>.</li>
+      </ul>
     </div>
+
+    <div class="panel" role="tabpanel" id="panel-options" aria-labelledby="tab-options" hidden>
+      <h3>For every block on the page</h3>
+      <div class="snippet"><pre><code class="language-js">codelight.highlightAll({ lineNumbers: true, copyButton: true });</code></pre></div>
+      <h3>For one block, with attributes</h3>
+      <div class="snippet"><pre><code class="language-html">&lt;pre data-line-numbers data-highlight-lines="2,4-5"&gt;&lt;code class="language-py"&gt;...&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
+      <ul class="notes">
+        <li><b><code>lineNumbers</code></b> numbers the lines. Copying the code never includes them.</li>
+        <li><b><code>highlightLines</code></b> highlights lines: <code>"3"</code>, <code>"1,4-6"</code> or <code>[1, 4]</code>.</li>
+        <li><b><code>copyButton</code></b> adds a Copy button to each block.</li>
+        <li><b>Dark mode:</b> the default theme follows the system. To force one, add <code>class="dark"</code> or <code>data-theme="dark"</code> to the page. Colours are CSS variables (<code>--cl-keyword</code> and so on), so a theme is a few lines of CSS.</li>
+      </ul>
+    </div>
+
+    <h3 class="langs-title" id="supported-languages">Supported languages</h3>
+    <p class="section-lead">Use the name or any alias in <code>language-xxx</code>, <code>data-lang</code> or the <code>lang</code> option.</p>
+    <label class="lang-search"><span>Find a language</span><input type="search" id="lang-search" placeholder="e.g. python, yml, terraform" autocomplete="off"></label>
+    <!--LANGUAGES:START (generated from SUPPORTED_LANGUAGES.md by tools/build-demo.mjs)-->
+    <ul class="lang-list">
+      <li data-search="bash, shell scripts bash sh shell zsh shellscript"><b>Bash, shell scripts</b><span>bash, sh, shell, zsh, shellscript</span></li>
+      <li data-search="c c h"><b>C</b><span>c, h</span></li>
+      <li data-search="c++ cpp c++ cc cxx hpp"><b>C++</b><span>cpp, c++, cc, cxx, hpp</span></li>
+      <li data-search="c# csharp cs c#"><b>C#</b><span>csharp, cs, c#</span></li>
+      <li data-search="cmake cmake cmakelists.txt"><b>CMake</b><span>cmake, cmakelists.txt</span></li>
+      <li data-search="css css"><b>CSS</b><span>css</span></li>
+      <li data-search="dart dart"><b>Dart</b><span>dart</span></li>
+      <li data-search="diff, patch diff patch"><b>Diff, patch</b><span>diff, patch</span></li>
+      <li data-search="dockerfile dockerfile docker containerfile"><b>Dockerfile</b><span>dockerfile, docker, containerfile</span></li>
+      <li data-search="elixir elixir ex exs heex"><b>Elixir</b><span>elixir, ex, exs, heex</span></li>
+      <li data-search="go go golang"><b>Go</b><span>go, golang</span></li>
+      <li data-search="graphql graphql gql"><b>GraphQL</b><span>graphql, gql</span></li>
+      <li data-search="groovy, gradle groovy gradle gvy jenkinsfile"><b>Groovy, Gradle</b><span>groovy, gradle, gvy, jenkinsfile</span></li>
+      <li data-search="haskell haskell hs lhs"><b>Haskell</b><span>haskell, hs, lhs</span></li>
+      <li data-search="html, xml, svg xml html xhtml svg vue svelte"><b>HTML, XML, SVG</b><span>xml, html, xhtml, svg, vue, svelte</span></li>
+      <li data-search="http requests and responses http https rest rest-client"><b>HTTP requests and responses</b><span>http, https, rest, rest-client</span></li>
+      <li data-search="ini, .env, .properties ini cfg env dotenv properties editorconfig gitconfig"><b>INI, .env, .properties</b><span>ini, cfg, env, dotenv, properties, editorconfig, gitconfig</span></li>
+      <li data-search="java java"><b>Java</b><span>java</span></li>
+      <li data-search="javascript, jsx javascript js jsx mjs cjs node"><b>JavaScript, JSX</b><span>javascript, js, jsx, mjs, cjs, node</span></li>
+      <li data-search="json json jsonc json5"><b>JSON</b><span>json, jsonc, json5</span></li>
+      <li data-search="julia julia jl"><b>Julia</b><span>julia, jl</span></li>
+      <li data-search="kotlin kotlin kt kts"><b>Kotlin</b><span>kotlin, kt, kts</span></li>
+      <li data-search="latex, tex latex tex context"><b>LaTeX, TeX</b><span>latex, tex, context</span></li>
+      <li data-search="lua lua luau"><b>Lua</b><span>lua, luau</span></li>
+      <li data-search="makefile makefile make mk mak gnumakefile"><b>Makefile</b><span>makefile, make, mk, mak, gnumakefile</span></li>
+      <li data-search="markdown markdown md mdx"><b>Markdown</b><span>markdown, md, mdx</span></li>
+      <li data-search="mermaid diagrams mermaid mmd"><b>Mermaid diagrams</b><span>mermaid, mmd</span></li>
+      <li data-search="nginx nginx nginx.conf"><b>nginx</b><span>nginx, nginx.conf</span></li>
+      <li data-search="nix nix"><b>Nix</b><span>nix</span></li>
+      <li data-search="php php"><b>PHP</b><span>php</span></li>
+      <li data-search="plain text plaintext text txt plain"><b>Plain text</b><span>plaintext, text, txt, plain</span></li>
+      <li data-search="powershell powershell ps1 pwsh ps"><b>PowerShell</b><span>powershell, ps1, pwsh, ps</span></li>
+      <li data-search="prisma prisma"><b>Prisma</b><span>prisma</span></li>
+      <li data-search="protocol buffers protobuf proto proto3"><b>Protocol Buffers</b><span>protobuf, proto, proto3</span></li>
+      <li data-search="python python py python3"><b>Python</b><span>python, py, python3</span></li>
+      <li data-search="r r rscript"><b>R</b><span>r, rscript</span></li>
+      <li data-search="ruby ruby rb"><b>Ruby</b><span>ruby, rb</span></li>
+      <li data-search="rust rust rs"><b>Rust</b><span>rust, rs</span></li>
+      <li data-search="scala scala sc"><b>Scala</b><span>scala, sc</span></li>
+      <li data-search="scss, sass, less scss sass less"><b>SCSS, Sass, Less</b><span>scss, sass, less</span></li>
+      <li data-search="shell session (commands and output) shellsession console terminal shell-session sh-session"><b>Shell session (commands and output)</b><span>shellsession, console, terminal, shell-session, sh-session</span></li>
+      <li data-search="solidity solidity sol"><b>Solidity</b><span>solidity, sol</span></li>
+      <li data-search="sql sql postgres postgresql mysql sqlite plsql"><b>SQL</b><span>sql, postgres, postgresql, mysql, sqlite, plsql</span></li>
+      <li data-search="swift swift"><b>Swift</b><span>swift</span></li>
+      <li data-search="terraform, hcl hcl terraform tf tfvars opentofu"><b>Terraform, HCL</b><span>hcl, terraform, tf, tfvars, opentofu</span></li>
+      <li data-search="toml toml"><b>TOML</b><span>toml</span></li>
+      <li data-search="typescript typescript ts mts cts"><b>TypeScript</b><span>typescript, ts, mts, cts</span></li>
+      <li data-search="typescript with jsx tsx"><b>TypeScript with JSX</b><span>tsx</span></li>
+      <li data-search="vba, vb.net, vbscript vba vb vbnet vb.net vbscript vbs visual-basic"><b>VBA, VB.NET, VBScript</b><span>vba, vb, vbnet, vb.net, vbscript, vbs, visual-basic</span></li>
+      <li data-search="yaml yaml yml"><b>YAML</b><span>yaml, yml</span></li>
+      <li data-search="zig zig"><b>Zig</b><span>zig</span></li>
+    </ul>
+    <!--LANGUAGES:END-->
+    <p class="lang-none" id="lang-none" hidden>Not in the list? <a href="https://github.com/codelightjs/codelight.js/issues/new/choose">Request it</a>.</p>
   </section>
 
   <section>
@@ -1345,6 +1529,39 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
   codelight.highlightAll($("use"));
+
+  /* ── Get started: tabs ── */
+  const tabs = [...document.querySelectorAll('#use [role="tab"]')];
+  const showTab = (tab) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    }
+  };
+  for (const t of tabs) {
+    t.onclick = () => showTab(t);
+    t.onkeydown = (e) => {
+      const i = tabs.indexOf(t);
+      const next = e.key === "ArrowRight" ? tabs[(i + 1) % tabs.length] : e.key === "ArrowLeft" ? tabs[(i - 1 + tabs.length) % tabs.length] : null;
+      if (next) { e.preventDefault(); showTab(next); next.focus(); }
+    };
+  }
+  showTab(tabs[0]);
+
+  /* ── Supported languages: search ── */
+  const langItems = [...document.querySelectorAll(".lang-list li")];
+  $("lang-search").oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of langItems) {
+      const hit = !q || li.dataset.search.includes(q);
+      li.hidden = !hit;
+      if (hit) shown++;
+    }
+    $("lang-none").hidden = shown > 0;
+  };
   /* ── Language examples ── */
   const NAMES = {
     javascript: ["JavaScript", "js, jsx, mjs"], typescript: ["TypeScript", "ts, mts"], tsx: ["TSX", ""],
