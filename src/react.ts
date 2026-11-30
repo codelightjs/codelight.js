@@ -51,7 +51,7 @@ export function CodeLight({ code, lang, lineNumbers, highlightLines, copyButton,
   return createElement(
     "pre",
     { ...rest, className: classes, "data-lang": lang },
-    // `<pre><code class="cl">`, the same markup highlightAll() produces.
+    // `<pre><code class="cl">`, the same markup lightUp() produces.
     createElement("code", { ref, className: "cl", dangerouslySetInnerHTML: initial }),
     copyButton
       ? createElement(

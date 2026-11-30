@@ -115,16 +115,16 @@ describe("<CodeLight> (React)", () => {
   });
 });
 
-describe("highlightAll", () => {
+describe("lightUp", () => {
   it("highlights finished code blocks once, by data-lang or the Markdown language-xxx class", async () => {
-    const { highlightAll } = await import("../src/codelight");
+    const { lightUp } = await import("../src/codelight");
     document.body.innerHTML = `
       <pre><code class="language-python">def f(): return None</code></pre>
       <pre data-lang="js"><code>const a = 1</code></pre>
       <pre><code data-lang="sql">SELECT 1</code></pre>
       <pre><code>plain &lt;text&gt;</code></pre>
       <code class="language-js">const inline = 1</code>`;
-    highlightAll();
+    lightUp();
     const [py, js, sql, plain, inline] = [...document.querySelectorAll("code")];
     expect(py!.querySelector(".cl-keyword")?.textContent).toBe("def");
     expect(py!.classList.contains("cl")).toBe(true);
@@ -135,14 +135,14 @@ describe("highlightAll", () => {
     expect(plain!.getAttribute("data-cl")).toBe("");
     expect(inline!.querySelector("span")).toBeNull();
     const html = py!.innerHTML;
-    highlightAll();
+    lightUp();
     expect(py!.innerHTML).toBe(html);
   });
 
   it("can be limited to part of the page", async () => {
-    const { highlightAll } = await import("../src/codelight");
+    const { lightUp } = await import("../src/codelight");
     document.body.innerHTML = `<div id="a"><pre><code class="language-js">let x</code></pre></div><pre><code class="language-js">let y</code></pre>`;
-    highlightAll(document.getElementById("a")!);
+    lightUp(document.getElementById("a")!);
     const [inside, outside] = [...document.querySelectorAll("code")];
     expect(inside!.hasAttribute("data-cl")).toBe(true);
     expect(outside!.hasAttribute("data-cl")).toBe(false);
@@ -152,7 +152,7 @@ describe("highlightAll", () => {
 describe("default export", () => {
   it("has every function", async () => {
     const codelight = (await import("../src/codelight")).default;
-    for (const fn of ["highlight", "highlightAll", "highlightElement", "mount", "createStream", "splitFences", "registerLanguage", "listLanguages", "injectTheme"]) {
+    for (const fn of ["highlight", "lightUp", "mount", "createStream", "splitFences", "addLanguage", "languages", "injectTheme"]) {
       expect(typeof (codelight as Record<string, unknown>)[fn], fn).toBe("function");
     }
   });

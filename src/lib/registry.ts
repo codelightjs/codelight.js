@@ -118,13 +118,19 @@ export function getLanguage(name: string | undefined): Language | undefined {
   return registry.get(key) ?? registry.get(aliases.get(key) ?? "");
 }
 
-/** Adds a language, or replaces a built-in one. */
-export function registerLanguage(name: string, language: Language, alias: string[] = []): void {
+/** Adds a language, or replaces a built-in one. `aliases` are other names for it, like `["py"]`. */
+export function addLanguage(name: string, language: Language, alias: string[] = []): void {
   registry.set(name.toLowerCase(), language);
   for (const a of alias) aliases.set(a.toLowerCase(), name.toLowerCase());
 }
 
-/** The names of every registered language. */
-export function listLanguages(): string[] {
+/** The names of every language, built-in and added. */
+export function languages(): string[] {
   return [...registry.keys()];
 }
+
+/** @deprecated Renamed to {@link addLanguage}. Kept so 1.x code keeps working. */
+export const registerLanguage = addLanguage;
+
+/** @deprecated Renamed to {@link languages}. Kept so 1.x code keeps working. */
+export const listLanguages = languages;

@@ -1,5 +1,12 @@
 # Changes
 
+## 1.5.0
+
+- **New names:** `lightUp()` highlights code on the page: every block, the blocks inside an element, or one `<code>` element (`lightUp(code, { lang })`). `addLanguage()` and `languages()` replace `registerLanguage()` and `listLanguages()`.
+- **Nothing breaks:** `highlightAll()`, `highlightElement()`, `registerLanguage()` and `listLanguages()` still work as before. They'll be removed only in 2.0.
+- Demo site: a Get started section with tabs for each way to use codelight.js, and a searchable list of every language and alias.
+- "50+ languages" and `@1.x` CDN links in the docs.
+
 ## 1.4.0
 
 - **23 new languages, 50 in all:** Lua, Dart, Elixir, R, Zig, Scala, Haskell, Julia, nginx, Makefile, INI / .env / .properties, Protocol Buffers, Solidity, Groovy / Gradle, Nix, CMake, Prisma, shell sessions, HTTP, SCSS, Mermaid, LaTeX and VBA / VB.NET.

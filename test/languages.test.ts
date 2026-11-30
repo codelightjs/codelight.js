@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defineLanguage, getLanguage, highlight, listLanguages, registerLanguage, tokenize } from "../src/codelight";
+import { addLanguage, defineLanguage, getLanguage, highlight, languages, tokenize } from "../src/codelight";
 import { SAMPLES } from "./samples";
 
 /** "type:text" for every highlighted token, so tests read like the code. */
@@ -187,7 +187,7 @@ describe("Other languages", () => {
 
 describe("languages and aliases", () => {
   it("has 50 languages plus plain text, and resolves common aliases", () => {
-    expect(listLanguages().filter((l) => l !== "plaintext")).toHaveLength(50);
+    expect(languages().filter((l) => l !== "plaintext")).toHaveLength(50);
     for (const alias of ["js", "jsx", "ts", "py", "sh", "shell", "zsh", "console", "yml", "rs", "golang", "c++", "cs", "rb", "xml", "svg", "jsonc", "postgres", "scss", "patch", "kt", "md", "gql", "ps1", "pwsh", "tf", "terraform", "docker", "luau", "ex", "rscript", "jl", "hs", "proto", "sol", "gradle", "mk", "env", "properties", "cmakelists.txt", "TS", " Python "]) {
       expect(getLanguage(alias), alias).toBeDefined();
     }
@@ -197,7 +197,7 @@ describe("languages and aliases", () => {
     expect(highlight("<b>&</b>", "brainfuck")).toBe("&lt;b&gt;&amp;&lt;/b&gt;");
   });
   it("you can add a language", () => {
-    registerLanguage("my-ini", defineLanguage({ lineComment: [";"], rules: [{ match: /^\[[^\]]*\]/, type: "tag" }] }), ["my-cfg"]);
+    addLanguage("my-ini", defineLanguage({ lineComment: [";"], rules: [{ match: /^\[[^\]]*\]/, type: "tag" }] }), ["my-cfg"]);
     expect(tokens("[core]\n; comment", "my-cfg")).toEqual(["tag:[core]", "comment:; comment"]);
   });
 });
@@ -229,7 +229,7 @@ describe("examples from the docs", () => {
       constants: "true false nil",
       builtins: "print pairs ipairs require",
     });
-    registerLanguage("my-lua", lua, ["my-luau"]);
+    addLanguage("my-lua", lua, ["my-luau"]);
     expect(tokens("--[[ block\nstill ]] local x = nil -- note\nprint([[a\nb]])", "my-luau")).toEqual([
       "comment:--[[ block",
       "comment:still ]]",

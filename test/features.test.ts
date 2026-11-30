@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { addCopyButton, highlight, highlightAll, highlightElement, mount } from "../src/codelight";
+import { addCopyButton, highlight, lightUp, mount } from "../src/codelight";
 import { parseLines } from "../src/lib/lines";
 import { CodeLight } from "../src/react";
 
@@ -56,15 +56,15 @@ describe("line numbers and highlighted lines", () => {
     expect(lineAttrs(el)).toEqual(["1:cl-line cl-ln"]);
   });
 
-  it("highlightElement() reads data-line-numbers and data-highlight-lines", () => {
+  it("lightUp() reads data-line-numbers and data-highlight-lines", () => {
     document.body.innerHTML = `<pre data-line-numbers data-highlight-lines="1"><code class="language-py">x = 1\ny = 2</code></pre>`;
-    highlightAll();
+    lightUp();
     expect(lineAttrs(document.body)).toEqual(["1:cl-line cl-ln cl-mark", "2:cl-line cl-ln"]);
   });
 
-  it("highlightElement() options win over attributes", () => {
+  it("lightUp() options win over attributes", () => {
     document.body.innerHTML = `<pre><code data-line-numbers>a\nb</code></pre>`;
-    highlightElement(document.querySelector("code")!, "text", { lineNumbers: false, highlightLines: "2" });
+    lightUp(document.querySelector("code")!, { lang: "text", lineNumbers: false, highlightLines: "2" });
     expect(lineAttrs(document.body)).toEqual(["1:cl-line", "2:cl-line cl-mark"]);
   });
 });
@@ -74,7 +74,7 @@ describe("copy button", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(window.navigator, "clipboard", { value: { writeText }, configurable: true });
     document.body.innerHTML = `<pre><code class="language-js">let a = 1;\nlet b = 2;</code></pre>`;
-    highlightAll({ lineNumbers: true, copyButton: true });
+    lightUp({ lineNumbers: true, copyButton: true });
     const pre = document.querySelector("pre")!;
     const button = pre.querySelector("button.cl-copy") as HTMLButtonElement;
     expect(pre.classList.contains("cl-has-copy")).toBe(true);

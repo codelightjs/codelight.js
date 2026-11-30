@@ -4,19 +4,31 @@ Every function is a named export, a property of the default export (`import code
 
 ## Code on the page
 
-### `highlightAll(root?, options?)` or `highlightAll(options)`
+### `lightUp(target?, options?)`
 
-Highlights every `<pre><code>` inside `root` (default: the whole document) that doesn't have a `data-cl` attribute yet. If the document is still loading, it waits for `DOMContentLoaded`. The language comes from `data-lang` on the code or its `<pre>`, or a `language-xxx` class.
+Highlights finished code on the page. One function for every case:
+
+| Call | Highlights |
+|---|---|
+| `lightUp()` | Every `<pre><code>` on the page that isn't highlighted yet. If the page is still loading, it waits for `DOMContentLoaded`. |
+| `lightUp(element)` | The `<pre><code>` blocks inside `element`, such as content added after the page loaded. |
+| `lightUp(codeElement)` | That one `<code>` element, highlighted again even if it was before. |
+| `lightUp(options)` | Every block on the page, with these options. |
+
+The language comes from `data-lang` on the code or its `<pre>`, or a `language-xxx` class. Each highlighted block gets the `cl` class and `data-cl="<lang>"`, so calling `lightUp()` again skips it.
 
 | Option | |
 |---|---|
+| `lang` | Use this language instead of the one on the element. |
 | `lineNumbers` | Number the lines. Same as a `data-line-numbers` attribute on the `<pre>` or `<code>`. |
 | `highlightLines` | Lines to highlight: `"3"`, `"1,4-6"`, `5` or `[1, 4]`. Same as `data-highlight-lines="1,4-6"`. |
 | `copyButton` | Add a Copy button to each `<pre>`. |
 
-### `highlightElement(code, lang?, options?)`
-
-Highlights one element in place from its text, with the same options. Adds the `cl` class and `data-cl="<lang>"`.
+```js
+codelight.lightUp({ lineNumbers: true, copyButton: true });
+codelight.lightUp(document.querySelector("#comments"));
+codelight.lightUp(codeElement, { lang: "python" });
+```
 
 ### `addCopyButton(code, { label?, copiedLabel? }?)`
 
@@ -83,13 +95,13 @@ Escapes `&`, `<`, `>` and `"`.
 
 The language for a name or alias.
 
-### `listLanguages() → string[]`
+### `languages() → string[]`
 
-The names of every registered language.
+The names of every language, built-in and added.
 
-### `registerLanguage(name, language, aliases?)`
+### `addLanguage(name, language, aliases?)`
 
-Adds a language, or replaces a built-in one.
+Adds a language, or replaces a built-in one. `aliases` are other names for it, such as `["py"]`.
 
 ### `defineLanguage(def) → Language`
 
@@ -117,4 +129,15 @@ See [React](react.md).
 
 ## Types
 
-`Language`, `Line`, `Token`, `TokenType`, `State`, `LanguageDef`, `StringDef`, `Rule`, `Stream`, `StreamUpdate`, `CodeView` and `Segment` are exported for TypeScript.
+`Language`, `Line`, `Token`, `TokenType`, `State`, `LanguageDef`, `StringDef`, `Rule`, `Stream`, `StreamUpdate`, `CodeView`, `MountOptions`, `LightUpOptions`, `LineOptions`, `CopyButtonOptions` and `Segment` are exported for TypeScript.
+
+## Earlier names
+
+Versions 1.0 to 1.4 used different names. They still work, so nothing breaks, but the new names are used everywhere in the docs:
+
+| Earlier name | Now |
+|---|---|
+| `highlightAll(root?, options?)` | `lightUp(root?, options?)` |
+| `highlightElement(code, lang, options)` | `lightUp(code, { lang, ...options })` |
+| `registerLanguage(name, language, aliases)` | `addLanguage(name, language, aliases)` |
+| `listLanguages()` | `languages()` |
