@@ -2,9 +2,11 @@
 
 ## 1.5.0
 
-- **New names:** `lightUp()` highlights code on the page: every block, the blocks inside an element, or one `<code>` element (`lightUp(code, { lang })`). `addLanguage()` and `languages()` replace `registerLanguage()` and `listLanguages()`.
-- **Nothing breaks:** `highlightAll()`, `highlightElement()`, `registerLanguage()` and `listLanguages()` still work as before. They'll be removed only in 2.0.
-- Demo site: a Get started section with tabs for each way to use codelight.js, and a searchable list of every language and alias.
+- **New names:** `lightUp()` highlights code on the page: every block, the blocks inside an element, or one `<code>` element (`lightUp(code, { lang })`). `addLanguage()` and `languages()` are the codelight.js names for `registerLanguage()` and `listLanguages()`.
+- **The standard names stay:** `highlightAll()`, `highlightElement()`, `registerLanguage()` and `listLanguages()` keep working permanently, so code written for highlight.js or Prism runs unchanged.
+- **Easier switching:** `lang-xxx` classes work as well as `language-xxx`, and `nohighlight`, `no-highlight` and `language-none` skip a block, as in highlight.js and Prism. New guide: docs/migrating.md.
+- Demo site: a Get started section with a tab for each way to use codelight.js (each with its own link, like #cdn), a searchable list of every language and alias, a "Try it on CodePen" button, link previews for X, LinkedIn and Slack, and llms.txt so AI assistants describe the API correctly.
+- Each release now gets a GitHub release with its notes.
 - "50+ languages" and `@1.x` CDN links in the docs.
 
 ## 1.4.0

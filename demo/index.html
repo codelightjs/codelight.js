@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>codelight.js</title>
 <meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 50+ languages, 16 KB.">
+<link rel="canonical" href="https://codelightjs.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="codelight.js">
+<meta property="og:title" content="codelight.js: syntax highlighting that keeps up with live code">
+<meta property="og:description" content="Very fast and lightweight. Each line highlighted once, no flicker, no dependencies. 50+ languages, 16 KB.">
+<meta property="og:url" content="https://codelightjs.github.io/">
+<meta property="og:image" content="https://codelightjs.github.io/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="codelight.js: syntax highlighting that keeps up with live code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="codelight.js: syntax highlighting that keeps up with live code">
+<meta name="twitter:description" content="Very fast and lightweight. Each line highlighted once, no flicker, no dependencies. 50+ languages, 16 KB.">
+<meta name="twitter:image" content="https://codelightjs.github.io/og.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="codelight.js for AI assistants">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311141a'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7aa8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffb86b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/default.min.css">
 <!-- highlight.js, only for the side-by-side comparison -->
@@ -112,6 +127,8 @@ h2{font-size:22px;margin:0 0 12px}
 .lang-list b{font-weight:600}
 .lang-list span{display:block;color:var(--muted);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .lang-none{margin-top:10px;color:var(--muted)}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 4px}
+.try span{color:var(--muted);font-size:14px}
 @media (max-width:900px){.lang-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.lang-list{grid-template-columns:minmax(0,1fr)}.tabs button{padding:8px 10px;font-size:13.5px}.panel{padding:4px 12px 14px}}
 .section-lead{color:var(--muted);margin:-4px 0 14px}
@@ -404,14 +421,22 @@ export const handler = cached(cache, async (url) => {
       <h3>2. Mark up your code</h3>
       <p>Put the code in a <code>&lt;code&gt;</code> inside a <code>&lt;pre&gt;</code>, and name the language with a <code>language-xxx</code> class, the way the HTML spec recommends. Markdown renderers already produce this.</p>
       <div class="snippet"><pre><code class="language-html">&lt;pre&gt;&lt;code class="language-css"&gt;p { color: red }&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
-      <p>A <code>data-lang</code> attribute on the <code>&lt;pre&gt;</code> or <code>&lt;code&gt;</code> works too: <code>&lt;pre data-lang="python"&gt;</code>. Any name or alias from the list below is fine.</p>
+      <p>The short form <code>lang-xxx</code>, the class on the <code>&lt;pre&gt;</code> instead, or a <code>data-lang="python"</code> attribute all work too. Any name or alias from the list below is fine.</p>
 
       <ul class="notes">
         <li><b>Escape <code>&lt;</code> and <code>&amp;</code></b> inside code, as <code>&amp;lt;</code> and <code>&amp;amp;</code>, or the browser reads them as HTML before codelight.js sees them.</li>
+        <li><b>Skip a block:</b> add <code>nohighlight</code> or <code>language-none</code>.</li>
         <li><b>No language?</b> The block still gets the theme's colours and background, as plain text.</li>
         <li><b>Added code later?</b> Call <code>codelight.lightUp(element)</code> for just that part of the page. Blocks already highlighted are skipped, so calling it again is safe.</li>
         <li><b>One block at a time:</b> <code>codelight.lightUp(codeElement, { lang: "ts" })</code>.</li>
+        <li><b>Coming from highlight.js or Prism?</b> Your markup works as it is, and so do <code>highlightAll()</code> and <code>highlightElement()</code>. See the <a href="https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md">switching guide</a>.</li>
       </ul>
+
+      <form class="try" action="https://codepen.io/pen/define" method="POST" target="_blank" id="try-codepen">
+        <input type="hidden" name="data" id="codepen-data">
+        <button class="btn primary" type="submit">Try it on CodePen ↗</button>
+        <span>Opens a ready-made example you can edit.</span>
+      </form>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-cdn" aria-labelledby="tab-cdn" hidden>
@@ -1548,7 +1573,54 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
       if (next) { e.preventDefault(); showTab(next); next.focus(); }
     };
   }
-  showTab(tabs[0]);
+  // Each tab has a link: #basic, #cdn, #npm, #react, #node, #live, #options.
+  const tabKey = (t) => t.id.replace("tab-", "");
+  const tabFromHash = () => tabs.find((t) => "#" + tabKey(t) === location.hash);
+  for (const t of tabs) t.addEventListener("click", () => history.replaceState(null, "", "#" + tabKey(t)));
+  const openFromHash = () => {
+    const t = tabFromHash();
+    if (!t) return false;
+    showTab(t);
+    $("use").scrollIntoView();
+    return true;
+  };
+  window.addEventListener("hashchange", openFromHash);
+  if (!openFromHash()) showTab(tabs[0]);
+
+  /* ── Try it on CodePen: a ready-made example ── */
+  $("codepen-data").value = JSON.stringify({
+    title: "codelight.js example",
+    description: "Syntax highlighting that keeps up with live code. https://codelightjs.github.io/",
+    html: [
+      '<pre><code class="language-ts">// Edit me: codelight.js highlights finished code too',
+      "interface User { id: number; name: string }",
+      "",
+      "export async function getUser(id: number): Promise&lt;User&gt; {",
+      "  const res = await fetch(`/api/users/${id}`);",
+      "  return res.json();",
+      "}</code></pre>",
+      "",
+      '<pre><code id="live"></code></pre>',
+    ].join("\n"),
+    css: "body { font-family: system-ui, sans-serif; padding: 1rem; } pre { border-radius: 10px; overflow: hidden; }",
+    js: [
+      "// Highlight every code block on the page, with line numbers and a Copy button",
+      "codelight.lightUp({ lineNumbers: true, copyButton: true });",
+      "",
+      "// Code that arrives a few characters at a time, like an AI reply",
+      'const view = codelight.mount(document.getElementById("live"), { lang: "python" });',
+      'const reply = "def greet(name):\\n    return f\\"Hello, {name}!\\"\\n\\nprint(greet(\\"world\\"))\\n";',
+      "let i = 0;",
+      "const timer = setInterval(() => {",
+      "  view.write(reply.slice(i, i + 3));",
+      "  i += 3;",
+      "  if (i >= reply.length) clearInterval(timer);",
+      "}, 60);",
+    ].join("\n"),
+    css_external: "https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css",
+    js_external: "https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js",
+    editors: "101",
+  });
 
   /* ── Supported languages: search ── */
   const langItems = [...document.querySelectorAll(".lang-list li")];

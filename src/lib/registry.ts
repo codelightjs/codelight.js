@@ -129,8 +129,8 @@ export function languages(): string[] {
   return [...registry.keys()];
 }
 
-/** @deprecated Renamed to {@link addLanguage}. Kept so 1.x code keeps working. */
+/** The same as {@link addLanguage}, under the standard name used by highlight.js. Kept permanently. */
 export const registerLanguage = addLanguage;
 
-/** @deprecated Renamed to {@link languages}. Kept so 1.x code keeps working. */
+/** The same as {@link languages}, under the standard name used by highlight.js. Kept permanently. */
 export const listLanguages = languages;

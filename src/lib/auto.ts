@@ -9,20 +9,27 @@ export interface LightUpOptions extends LineOptions {
   lang?: string;
 }
 
-/** @deprecated Renamed to {@link LightUpOptions}. */
+/** The same as {@link LightUpOptions}, under the name used before 1.5. */
 export type HighlightOptions = LightUpOptions;
 
 // `language-xxx` is the class Markdown renderers put on fenced code (CommonMark, marked, markdown-it, remark).
-const MARKDOWN_CLASS = /(?:^|\s)language-(\S+)/;
+// `lang-xxx` is the short form some pages use.
+const LANGUAGE_CLASS = /(?:^|\s)lang(?:uage)?-(\S+)/;
+// The usual ways to say "leave this block alone".
+const SKIP = /(?:^|\s)(?:no-?highlight|lang(?:uage)?-none)(?:\s|$)/;
 
 /** An attribute on the code element or its `<pre>`. */
 const attr = (code: Element, name: string) => code.getAttribute(name) ?? code.parentElement?.getAttribute(name) ?? null;
 
-/** `data-lang` on the code or its `<pre>`, or the Markdown `language-xxx` class. */
-const languageOf = (code: Element): string => attr(code, "data-lang") ?? MARKDOWN_CLASS.exec(code.className)?.[1] ?? "";
+/** `data-lang` on the code or its `<pre>`, or a `language-xxx` / `lang-xxx` class on the code or its `<pre>`. */
+const languageOf = (code: Element): string => attr(code, "data-lang") ?? LANGUAGE_CLASS.exec(code.className)?.[1] ?? LANGUAGE_CLASS.exec(code.parentElement?.className ?? "")?.[1] ?? "";
+
+/** True for blocks marked `nohighlight`, `no-highlight`, `language-none` or `lang-none` (on the code or its `<pre>`). */
+const skipped = (code: Element): boolean => SKIP.test(code.className) || SKIP.test(code.parentElement?.className ?? "");
 
 /** Highlights one code element in place, from its text. */
 function lightBlock(code: Element, options: LightUpOptions): void {
+  if (skipped(code)) return;
   const lang = options.lang ?? languageOf(code);
   const lineNumbers = options.lineNumbers ?? attr(code, "data-line-numbers") != null;
   const highlightLines = options.highlightLines ?? attr(code, "data-highlight-lines") ?? undefined;
@@ -41,7 +48,8 @@ const isNode = (x: unknown): x is ParentNode => !!x && typeof (x as ParentNode).
  * - `lightUp(element)`: the code blocks inside `element`, or `element` itself if it's a `<code>`.
  * - Options go last, or first on their own: `lightUp({ lineNumbers: true, copyButton: true })`.
  *
- * The language comes from `data-lang` or a `language-xxx` class unless `options.lang` is given.
+ * The language comes from `data-lang` or a `language-xxx` (or `lang-xxx`) class unless `options.lang` is given.
+ * Blocks marked `nohighlight`, `no-highlight` or `language-none` are left alone.
  * `data-line-numbers` and `data-highlight-lines="2,4-6"` on the code or its `<pre>` work like the options.
  * Highlighted blocks get the `cl` class and `data-cl`, so calling it again skips them.
  */
@@ -61,12 +69,18 @@ export function lightUp(target?: ParentNode | Element | LightUpOptions, maybeOpt
   else run();
 }
 
-/** @deprecated Use {@link lightUp}: `lightUp()` or `lightUp(root, options)`. Kept so 1.x code keeps working. */
+/**
+ * The standard name used by highlight.js and Prism, kept permanently so code written for them works here.
+ * The same as {@link lightUp}: `lightUp()` or `lightUp(root, options)`.
+ */
 export function highlightAll(root?: ParentNode | LightUpOptions, options?: LightUpOptions): void {
   lightUp(root, options);
 }
 
-/** @deprecated Use {@link lightUp}: `lightUp(code, { lang, ...options })`. Kept so 1.x code keeps working. */
+/**
+ * The standard name used by highlight.js and Prism, kept permanently so code written for them works here.
+ * The same as {@link lightUp}: `lightUp(code, { lang, ...options })`.
+ */
 export function highlightElement(code: Element, lang?: string, options: LightUpOptions = {}): void {
   lightBlock(code, lang === undefined ? options : { ...options, lang });
 }

@@ -1,0 +1,71 @@
+# codelight.js
+
+> Syntax highlighting that keeps up with live code. Each line is highlighted once, and only the line still being written is updated, so code that streams in (AI chat replies, live editors, logs) never flickers. Also highlights finished code on a page. 50+ languages, 16 KB gzipped, no dependencies. MIT licence.
+
+npm package: codelight.js (npm install codelight.js). Browser global: codelight. Current major version: 1.
+
+## Highlight code already on a page
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
+<pre><code class="language-python">print("hello")</code></pre>
+<script>codelight.lightUp();</script>
+```
+
+- `codelight.lightUp()` highlights every `<pre><code>` on the page. `lightUp(element)` highlights the blocks inside an element, or one `<code>` element. `lightUp(code, { lang: "ts" })` sets the language.
+- Options: `{ lineNumbers: true, highlightLines: "2,4-6", copyButton: true, lang }`. Attributes `data-line-numbers` and `data-highlight-lines="2,4-6"` on the `<pre>` do the same.
+- The language comes from a `language-xxx` or `lang-xxx` class, or `data-lang`. `nohighlight` or `language-none` skips a block.
+- `highlightAll()` and `highlightElement()` (the highlight.js and Prism names) also work, permanently.
+
+## Highlight code as it arrives
+
+```js
+import { mount, splitFences } from "codelight.js";
+const view = mount(document.querySelector("#answer"), { lang: "python" });
+view.write(chunk);      // for each chunk as it arrives
+view.set(fullTextSoFar); // or pass the whole text each time; only the new part is processed
+```
+
+`splitFences(markdown)` returns `[{ type: "text", text }, { type: "code", lang, code, closed }]` for Markdown that may still be streaming, including unclosed fences.
+
+## React
+
+```tsx
+import { CodeLight } from "codelight.js/react";
+import "codelight.js/styles/default.css";
+<CodeLight code={code} lang="ts" lineNumbers copyButton />
+```
+
+Pass the whole code on every render. Renders highlighted HTML on the server too.
+
+## Node and servers
+
+```js
+import { highlight } from "codelight.js";
+const html = `<pre><code class="cl">${highlight(code, "js")}</code></pre>`;
+```
+
+## Other functions
+
+- `highlight(code, lang, options?)`: HTML string. `tokenize(code, lang)`: tokens per line.
+- `createStream(lang)`: streaming without the DOM; `push(chunk)` returns `{ lines, tail }`.
+- `addLanguage(name, language, aliases?)` (also `registerLanguage`), `defineLanguage({ keywords, lineComment, blockComment, strings, rules })`, `languages()` (also `listLanguages`), `getLanguage(name)`.
+- `addCopyButton(codeElement)`, `injectTheme()`.
+
+## Themes
+
+`build/styles/default.css` (follows the system light or dark setting), `light.css`, `dark.css`. Every colour is a CSS variable (`--cl-keyword`, `--cl-string`, `--cl-bg`…). Tokens are `<span class="cl-keyword">` and similar.
+
+## Languages
+
+JavaScript, TypeScript, JSX, TSX, JSON, Python, Bash, shell sessions (`console`), PowerShell, Ruby, PHP, Go, Rust, Java, Kotlin, Swift, Dart, Scala, C, C++, C#, SQL, HTML, XML, CSS, SCSS, Less, YAML, TOML, INI, .env, Markdown, Dockerfile, Terraform, nginx, Makefile, CMake, Nix, GraphQL, Protobuf, Prisma, HTTP, Mermaid, LaTeX, Lua, R, Julia, Haskell, Elixir, Zig, Solidity, Groovy, VBA, diff and plain text. Common aliases work (js, ts, py, sh, yml, rb, rs, cs, tf, md…).
+
+## Links
+
+- Docs: https://github.com/codelightjs/codelight.js/blob/main/docs/README.md
+- API: https://github.com/codelightjs/codelight.js/blob/main/docs/api.md
+- Coming from highlight.js or Prism: https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md
+- All languages and aliases: https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md
+- Benchmark: https://github.com/codelightjs/codelight.js/blob/main/docs/benchmark.md
+- Demo: https://codelightjs.github.io/

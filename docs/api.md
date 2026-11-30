@@ -131,11 +131,11 @@ See [React](react.md).
 
 `Language`, `Line`, `Token`, `TokenType`, `State`, `LanguageDef`, `StringDef`, `Rule`, `Stream`, `StreamUpdate`, `CodeView`, `MountOptions`, `LightUpOptions`, `LineOptions`, `CopyButtonOptions` and `Segment` are exported for TypeScript.
 
-## Earlier names
+## Standard names
 
-Versions 1.0 to 1.4 used different names. They still work, so nothing breaks, but the new names are used everywhere in the docs:
+The names used by highlight.js and Prism also work, permanently, so code written for them (or suggested by an AI assistant) runs unchanged. The docs use the codelight.js names:
 
-| Earlier name | Now |
+| Standard name | codelight.js name |
 |---|---|
 | `highlightAll(root?, options?)` | `lightUp(root?, options?)` |
 | `highlightElement(code, lang, options)` | `lightUp(code, { lang, ...options })` |

@@ -39,5 +39,7 @@ if (out !== resolve(root + "demo")) {
   writeFileSync(out + "/.nojekyll", ""); // serve files as they are
 }
 copyFileSync(root + "build/codelight.min.js", out + "/codelight.min.js");
+copyFileSync(root + "assets/social-preview.png", out + "/og.png"); // link previews (og:image)
+if (out !== resolve(root + "demo")) copyFileSync(root + "demo/llms.txt", out + "/llms.txt"); // for AI assistants
 cpSync(root + "build/styles", out + "/styles", { recursive: true });
 console.log(`Demo built in ${out} (${rows.length} languages listed)`);

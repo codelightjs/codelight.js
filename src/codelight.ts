@@ -38,7 +38,7 @@ export {
   splitFences,
   themeCss,
   tokenize,
-  // Old names from 1.0 to 1.4, kept working. Use lightUp, addLanguage and languages instead.
+  // The standard names used by highlight.js and Prism, kept permanently so code written for them works here.
   highlightAll,
   highlightElement,
   listLanguages,
@@ -63,13 +63,13 @@ const codelight = {
   splitFences,
   themeCss,
   tokenize,
-  /** @deprecated Use lightUp. */
+  /** Standard alias of lightUp. */
   highlightAll,
-  /** @deprecated Use lightUp. */
+  /** Standard alias of lightUp(code, { lang }). */
   highlightElement,
-  /** @deprecated Use languages. */
+  /** Standard alias of languages. */
   listLanguages,
-  /** @deprecated Use addLanguage. */
+  /** Standard alias of addLanguage. */
   registerLanguage,
 };
 

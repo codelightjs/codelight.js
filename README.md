@@ -160,6 +160,8 @@ Everything is available as a named import, on the default export (`import codeli
 codelight.lightUp({ lineNumbers: true, copyButton: true });
 ```
 
+Coming from highlight.js or Prism? Your markup and `highlightAll()` keep working: [switching guide](https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md).
+
 Full details: [API reference](https://github.com/codelightjs/codelight.js/blob/main/docs/api.md) · [Streaming guide](https://github.com/codelightjs/codelight.js/blob/main/docs/streaming.md) · [Writing a language](https://github.com/codelightjs/codelight.js/blob/main/docs/languages.md) · [How it works](https://github.com/codelightjs/codelight.js/blob/main/docs/how-it-works.md)
 
 ## Languages

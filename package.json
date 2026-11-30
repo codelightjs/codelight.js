@@ -21,7 +21,11 @@
     "code-block",
     "react",
     "incremental",
-    "zero-dependency"
+    "zero-dependency",
+    "highlightjs-alternative",
+    "prism-alternative",
+    "shiki-alternative",
+    "live-code"
   ],
   "license": "MIT",
   "author": "CK Giri <ckgdev@gmail.com>",
