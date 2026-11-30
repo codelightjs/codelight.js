@@ -15,7 +15,7 @@ Most pages work after swapping the two files. codelight.js reads the same markup
 <!-- after -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
 <script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
 **From Prism**
@@ -28,10 +28,10 @@ Most pages work after swapping the two files. codelight.js reads the same markup
 <!-- after -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
 <script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
-Prism highlights the page by itself when it loads; codelight.js waits for you to call `lightUp()`, so add that one line.
+Prism highlights the page by itself when it loads; codelight.js waits for you to call `highlightAll()`, so add that one line.
 
 ## 2. Your markup stays the same
 
@@ -48,16 +48,16 @@ Common language names and aliases (`js`, `ts`, `py`, `sh`, `yml`, `html`, `cs`, 
 
 ## 3. Function names
 
-The standard names work, so existing code keeps running. The codelight.js names are shorter, and the docs use them.
+codelight.js uses the same names, so existing code keeps running.
 
-| highlight.js | Prism | codelight.js | Also works in codelight.js |
-|---|---|---|---|
-| `hljs.highlightAll()` | `Prism.highlightAll()` | `codelight.lightUp()` | `codelight.highlightAll()` |
-| | `Prism.highlightAllUnder(el)` | `codelight.lightUp(el)` | `codelight.highlightAll(el)` |
-| `hljs.highlightElement(el)` | `Prism.highlightElement(el)` | `codelight.lightUp(el)` | `codelight.highlightElement(el)` |
-| `hljs.highlight(code, { language: "js" }).value` | `Prism.highlight(code, Prism.languages.js, "js")` | `codelight.highlight(code, "js")` | |
-| `hljs.registerLanguage(name, fn)` | `Prism.languages[name] = …` | `codelight.addLanguage(name, language)` | `codelight.registerLanguage(…)` |
-| `hljs.listLanguages()` | `Object.keys(Prism.languages)` | `codelight.languages()` | `codelight.listLanguages()` |
+| highlight.js | Prism | codelight.js |
+|---|---|---|
+| `hljs.highlightAll()` | `Prism.highlightAll()` | `codelight.highlightAll()` |
+| | `Prism.highlightAllUnder(el)` | `codelight.highlightAll(el)` |
+| `hljs.highlightElement(el)` | `Prism.highlightElement(el)` | `codelight.highlightElement(el)` |
+| `hljs.highlight(code, { language: "js" }).value` | `Prism.highlight(code, Prism.languages.js, "js")` | `codelight.highlight(code, "js")` |
+| `hljs.registerLanguage(name, fn)` | `Prism.languages[name] = …` | `codelight.registerLanguage(name, language)` |
+| `hljs.listLanguages()` | `Object.keys(Prism.languages)` | `codelight.listLanguages()` |
 
 `highlight()` returns the HTML string directly, not an object.
 
@@ -65,9 +65,9 @@ The standard names work, so existing code keeps running. The codelight.js names 
 
 | You used | In codelight.js |
 |---|---|
-| highlightjs-line-numbers.js, Prism Line Numbers | `lightUp({ lineNumbers: true })` or `data-line-numbers` |
+| highlightjs-line-numbers.js, Prism Line Numbers | `highlightAll({ lineNumbers: true })` or `data-line-numbers` |
 | Prism Line Highlight | `data-highlight-lines="2,4-6"` or `highlightLines` |
-| Prism Toolbar + Copy to Clipboard, highlightjs-copy | `lightUp({ copyButton: true })` |
+| Prism Toolbar + Copy to Clipboard, highlightjs-copy | `highlightAll({ copyButton: true })` |
 | Prism Autoloader | Not needed: every language is in the one 16 KB file |
 | react-syntax-highlighter, prism-react-renderer | `<CodeLight>` from `codelight.js/react` |
 

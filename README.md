@@ -58,7 +58,7 @@ Add the stylesheet and the script, then highlight the page. Code blocks need a `
 
 <pre><code class="language-python">print("hello")</code></pre>
 
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
 For code that's streaming in, mount a view once and write each chunk as it arrives:
@@ -83,7 +83,7 @@ npm install codelight.js
 import codelight from "codelight.js";
 import "codelight.js/styles/default.css";
 
-codelight.lightUp();
+codelight.highlightAll();
 ```
 
 ### React
@@ -142,22 +142,23 @@ Everything is available as a named import, on the default export (`import codeli
 
 | Function | What it does |
 |---|---|
-| `lightUp(target?, options?)` | Highlights finished code: every `<pre><code>` on the page, the blocks inside an element, or one `<code>` element. Waits for the page to load if needed. |
+| `highlightAll(root?, options?)` | Highlights every `<pre><code>` on the page, or inside `root`, that isn't highlighted yet. Waits for the page to load if needed. |
+| `highlightElement(code, lang?, options?)` | Highlights one `<code>` element. |
 | `mount(element, { lang, … })` | Shows highlighted code in an element and keeps it up to date. Returns a view with `write(chunk)`, `set(fullText)` and `reset(lang?)`. |
 | `addCopyButton(code)` | Adds a Copy button to the code's `<pre>`. |
 | `createStream(lang)` | The streaming core, without the DOM. `push(chunk)` returns `{ lines, tail }`: lines finished by this chunk, and the line still being written. |
 | `highlight(code, lang, options?)` | HTML for finished code, to put inside `<pre><code class="cl">`. |
 | `tokenize(code, lang)` | Tokens for each line: `[{ type: "keyword", text: "const" }, …]`. |
 | `splitFences(markdown)` | Text and code blocks from Markdown that may still be streaming. |
-| `addLanguage(name, language, aliases?)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
-| `languages()`, `getLanguage(name)` | The languages available. |
+| `registerLanguage(name, language, aliases?)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
+| `listLanguages()`, `getLanguage(name)` | The languages available. |
 | `injectTheme()` | Adds the default theme without a `<link>`. |
 | `<CodeLight code lang />` | React component, from `codelight.js/react`. Also takes `lineNumbers`, `highlightLines` and `copyButton`. Other props go on the `<pre>`. |
 
-**Options:** `lineNumbers: true` numbers the lines; `highlightLines: "2,5-7"` highlights lines; `copyButton: true` adds a Copy button (`lightUp` only; React has its own prop). On a page, `data-line-numbers` and `data-highlight-lines="2,5-7"` on the `<pre>` or `<code>` do the same.
+**Options:** `lineNumbers: true` numbers the lines; `highlightLines: "2,5-7"` highlights lines; `copyButton: true` adds a Copy button (`highlightAll` and `highlightElement`; React has its own prop). On a page, `data-line-numbers` and `data-highlight-lines="2,5-7"` on the `<pre>` or `<code>` do the same.
 
 ```js
-codelight.lightUp({ lineNumbers: true, copyButton: true });
+codelight.highlightAll({ lineNumbers: true, copyButton: true });
 ```
 
 Coming from highlight.js or Prism? Your markup and `highlightAll()` keep working: [switching guide](https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md).

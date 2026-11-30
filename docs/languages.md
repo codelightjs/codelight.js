@@ -5,7 +5,7 @@ A language tokenizes one line at a time and passes a state to the next line. Mos
 ## defineLanguage
 
 ```js
-import { defineLanguage, addLanguage } from "codelight.js";
+import { defineLanguage, registerLanguage } from "codelight.js";
 
 const gleam = defineLanguage({
   lineComment: ["//"],
@@ -16,7 +16,7 @@ const gleam = defineLanguage({
   classNames: true,
 });
 
-addLanguage("gleam", gleam);
+registerLanguage("gleam", gleam);
 ```
 
 The built-in languages in [`src/languages/`](../src/languages/) are written the same way, so they're good examples to copy.
@@ -82,9 +82,9 @@ Lookbehind works, so a rule can depend on what comes before it on the line.
 `createMarkup()` builds an HTML-like language. Pass languages to highlight inside particular tags:
 
 ```js
-import { createMarkup, getLanguage, addLanguage } from "codelight.js";
+import { createMarkup, getLanguage, registerLanguage } from "codelight.js";
 
-addLanguage("astro", createMarkup({ script: getLanguage("ts"), style: getLanguage("css") }));
+registerLanguage("astro", createMarkup({ script: getLanguage("ts"), style: getLanguage("css") }));
 ```
 
 ## Writing one from scratch

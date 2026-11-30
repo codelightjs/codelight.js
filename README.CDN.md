@@ -35,7 +35,7 @@ Unminified `.css` versions of each theme are next to them.
 ```html
 <script type="module">
   import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@1.x/es/codelight.js";
-  codelight.lightUp();
+  codelight.highlightAll();
 </script>
 ```
 
@@ -45,7 +45,7 @@ Highlight code that's already on the page:
 
 ```html
 <pre><code class="language-js">const answer = 42;</code></pre>
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
 Highlight code as it streams in:

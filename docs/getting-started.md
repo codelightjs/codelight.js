@@ -2,7 +2,7 @@
 
 ## On a web page
 
-Add a theme and the script, then call `lightUp()`:
+Add a theme and the script, then call `highlightAll()`:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
@@ -10,26 +10,26 @@ Add a theme and the script, then call `lightUp()`:
 
 <pre><code class="language-js">const greeting = "hello";</code></pre>
 
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
-`lightUp()` finds every `<pre><code>` that isn't highlighted yet. It reads the language from:
+`highlightAll()` finds every `<pre><code>` that isn't highlighted yet. It reads the language from:
 
 1. a `data-lang` attribute on the `<code>` or its `<pre>`, or
 2. a `language-xxx` class on the `<code>`, which is what Markdown renderers produce.
 
-Code with no language is still given the theme's colours and background, as plain text. Each highlighted element gets the `cl` class and a `data-cl` attribute (set to its language), so calling `lightUp()` again skips it.
+Code with no language is still given the theme's colours and background, as plain text. Each highlighted element gets the `cl` class and a `data-cl` attribute (set to its language), so calling `highlightAll()` again skips it.
 
 To highlight only part of the page, for example after adding new content, pass a root element:
 
 ```js
-codelight.lightUp(document.getElementById("comments"));
+codelight.highlightAll(document.getElementById("comments"));
 ```
 
 To highlight a single element, optionally with a language:
 
 ```js
-codelight.lightUp(codeElement, { lang: "python" });
+codelight.highlightElement(codeElement, "python");
 ```
 
 ## Line numbers, highlighted lines and a copy button
@@ -37,7 +37,7 @@ codelight.lightUp(codeElement, { lang: "python" });
 For every block on the page:
 
 ```js
-codelight.lightUp({ lineNumbers: true, copyButton: true });
+codelight.highlightAll({ lineNumbers: true, copyButton: true });
 ```
 
 Or per block, with attributes on the `<pre>` (or `<code>`):
@@ -58,10 +58,10 @@ npm install codelight.js
 import codelight from "codelight.js";
 import "codelight.js/styles/default.css";
 
-codelight.lightUp();
+codelight.highlightAll();
 ```
 
-Named imports work too: `import { lightUp, mount } from "codelight.js"`. CommonJS (`require("codelight.js")`) is supported.
+Named imports work too: `import { highlightAll, mount } from "codelight.js"`. CommonJS (`require("codelight.js")`) is supported.
 
 ## In Node or on a server
 
@@ -77,4 +77,4 @@ Include a theme stylesheet on the page that shows it.
 
 ## Code that streams in
 
-For an AI reply or any code that arrives in pieces, use `mount()` instead of `lightUp()`. See [Streaming](streaming.md).
+For an AI reply or any code that arrives in pieces, use `mount()` instead of `highlightAll()`. See [Streaming](streaming.md).

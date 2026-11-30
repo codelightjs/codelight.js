@@ -414,7 +414,7 @@ export const handler = cached(cache, async (url) => {
 &lt;body&gt;
   ...
   &lt;script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"&gt;&lt;/script&gt;
-  &lt;script&gt;codelight.lightUp();&lt;/script&gt;
+  &lt;script&gt;codelight.highlightAll();&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
 
@@ -427,8 +427,8 @@ export const handler = cached(cache, async (url) => {
         <li><b>Escape <code>&lt;</code> and <code>&amp;</code></b> inside code, as <code>&amp;lt;</code> and <code>&amp;amp;</code>, or the browser reads them as HTML before codelight.js sees them.</li>
         <li><b>Skip a block:</b> add <code>nohighlight</code> or <code>language-none</code>.</li>
         <li><b>No language?</b> The block still gets the theme's colours and background, as plain text.</li>
-        <li><b>Added code later?</b> Call <code>codelight.lightUp(element)</code> for just that part of the page. Blocks already highlighted are skipped, so calling it again is safe.</li>
-        <li><b>One block at a time:</b> <code>codelight.lightUp(codeElement, { lang: "ts" })</code>.</li>
+        <li><b>Added code later?</b> Call <code>codelight.highlightAll(element)</code> for just that part of the page. Blocks already highlighted are skipped, so calling it again is safe.</li>
+        <li><b>One block at a time:</b> <code>codelight.highlightElement(codeElement, "ts")</code>.</li>
         <li><b>Coming from highlight.js or Prism?</b> Your markup works as it is, and so do <code>highlightAll()</code> and <code>highlightElement()</code>. See the <a href="https://github.com/codelightjs/codelight.js/blob/main/docs/migrating.md">switching guide</a>.</li>
       </ul>
 
@@ -449,7 +449,7 @@ export const handler = cached(cache, async (url) => {
       <h3>As an ES module</h3>
       <div class="snippet"><pre><code class="language-html">&lt;script type="module"&gt;
   import codelight from "https://cdn.jsdelivr.net/npm/codelight.js@1.x/es/codelight.js";
-  codelight.lightUp();
+  codelight.highlightAll();
 &lt;/script&gt;</code></pre></div>
       <ul class="notes">
         <li><b><code>@1.x</code></b> always loads the newest 1.x release, which never has breaking changes. To lock an exact version, use it instead, for example <code>@1.4.0</code>.</li>
@@ -465,9 +465,9 @@ export const handler = cached(cache, async (url) => {
       <div class="snippet"><pre><code class="language-js">import codelight from "codelight.js";
 import "codelight.js/styles/default.css";
 
-codelight.lightUp();</code></pre></div>
+codelight.highlightAll();</code></pre></div>
       <p>Named imports work too, and TypeScript types are included:</p>
-      <div class="snippet"><pre><code class="language-ts">import { highlight, lightUp, mount, splitFences } from "codelight.js";</code></pre></div>
+      <div class="snippet"><pre><code class="language-ts">import { highlight, highlightAll, mount, splitFences } from "codelight.js";</code></pre></div>
       <ul class="notes">
         <li><b>Works with any bundler,</b> such as Vite, webpack or esbuild: ES modules and CommonJS are both included.</li>
         <li><b>No dependencies</b>, so it adds nothing else to your bundle.</li>
@@ -526,7 +526,7 @@ for (const part of splitFences(replySoFar)) {
 
     <div class="panel" role="tabpanel" id="panel-options" aria-labelledby="tab-options" hidden>
       <h3>For every block on the page</h3>
-      <div class="snippet"><pre><code class="language-js">codelight.lightUp({ lineNumbers: true, copyButton: true });</code></pre></div>
+      <div class="snippet"><pre><code class="language-js">codelight.highlightAll({ lineNumbers: true, copyButton: true });</code></pre></div>
       <h3>For one block, with attributes</h3>
       <div class="snippet"><pre><code class="language-html">&lt;pre data-line-numbers data-highlight-lines="2,4-5"&gt;&lt;code class="language-py"&gt;...&lt;/code&gt;&lt;/pre&gt;</code></pre></div>
       <ul class="notes">
@@ -1514,7 +1514,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
 <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
 <script>
 (() => {
-  const { mount, splitFences, languages, createStream } = codelight;
+  const { mount, splitFences, listLanguages, createStream } = codelight;
   const $ = (id) => document.getElementById(id);
   const messages = $("messages");
   const QUESTIONS = {
@@ -1553,7 +1553,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
   };
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
-  codelight.lightUp($("use"));
+  codelight.highlightAll($("use"));
 
   /* ── Get started: tabs ── */
   const tabs = [...document.querySelectorAll('#use [role="tab"]')];
@@ -1605,7 +1605,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     css: "body { font-family: system-ui, sans-serif; padding: 1rem; } pre { border-radius: 10px; overflow: hidden; }",
     js: [
       "// Highlight every code block on the page, with line numbers and a Copy button",
-      "codelight.lightUp({ lineNumbers: true, copyButton: true });",
+      "codelight.highlightAll({ lineNumbers: true, copyButton: true });",
       "",
       "// Code that arrives a few characters at a time, like an AI reply",
       'const view = codelight.mount(document.getElementById("live"), { lang: "python" });',
@@ -1652,15 +1652,14 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
   };
   const samples = {};
   for (const t of document.querySelectorAll(".example textarea")) samples[t.dataset.lang] = t.value;
-  const langs = languages().filter((l) => samples[l]);
+  const langs = listLanguages().filter((l) => samples[l]);
   let current = "python";
   const showLanguage = (lang = current) => {
     current = lang;
     const code = $("ex-code");
     code.textContent = samples[lang];
     code.parentElement.querySelector(".cl-copy")?.remove();
-    codelight.lightUp(code, {
-      lang,
+    codelight.highlightElement(code, lang, {
       lineNumbers: $("opt-numbers").checked,
       highlightLines: $("opt-mark").checked ? "3-4" : undefined,
       copyButton: $("opt-copy").checked,

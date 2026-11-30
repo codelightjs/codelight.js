@@ -4,31 +4,31 @@ Every function is a named export, a property of the default export (`import code
 
 ## Code on the page
 
-### `lightUp(target?, options?)`
+### `highlightAll(root?, options?)`
 
-Highlights finished code on the page. One function for every case:
+Highlights every `<pre><code>` that isn't highlighted yet: on the whole page, or inside `root`. If the page is still loading, it waits for `DOMContentLoaded`. Options can also come first on their own: `highlightAll({ lineNumbers: true })`.
 
-| Call | Highlights |
-|---|---|
-| `lightUp()` | Every `<pre><code>` on the page that isn't highlighted yet. If the page is still loading, it waits for `DOMContentLoaded`. |
-| `lightUp(element)` | The `<pre><code>` blocks inside `element`, such as content added after the page loaded. |
-| `lightUp(codeElement)` | That one `<code>` element, highlighted again even if it was before. |
-| `lightUp(options)` | Every block on the page, with these options. |
+The language comes from `data-lang` on the code or its `<pre>`, or a `language-xxx` (or `lang-xxx`) class. Blocks marked `nohighlight` or `language-none` are skipped. Each highlighted block gets the `cl` class and `data-cl="<lang>"`, so calling `highlightAll()` again skips it.
 
-The language comes from `data-lang` on the code or its `<pre>`, or a `language-xxx` class. Each highlighted block gets the `cl` class and `data-cl="<lang>"`, so calling `lightUp()` again skips it.
+### `highlightElement(code, lang?, options?)`
+
+Highlights one `<code>` element in place, from its text, even if it was highlighted before. `lang` overrides the language on the element.
+
+Options for both:
 
 | Option | |
 |---|---|
-| `lang` | Use this language instead of the one on the element. |
 | `lineNumbers` | Number the lines. Same as a `data-line-numbers` attribute on the `<pre>` or `<code>`. |
 | `highlightLines` | Lines to highlight: `"3"`, `"1,4-6"`, `5` or `[1, 4]`. Same as `data-highlight-lines="1,4-6"`. |
 | `copyButton` | Add a Copy button to each `<pre>`. |
 
 ```js
-codelight.lightUp({ lineNumbers: true, copyButton: true });
-codelight.lightUp(document.querySelector("#comments"));
-codelight.lightUp(codeElement, { lang: "python" });
+codelight.highlightAll({ lineNumbers: true, copyButton: true });
+codelight.highlightAll(document.querySelector("#comments"));
+codelight.highlightElement(codeElement, "python");
 ```
+
+These are the same names highlight.js and Prism use. `lightUp()` is another name for both: `lightUp()`, `lightUp(root)`, or `lightUp(code, { lang })`.
 
 ### `addCopyButton(code, { label?, copiedLabel? }?)`
 
@@ -95,11 +95,11 @@ Escapes `&`, `<`, `>` and `"`.
 
 The language for a name or alias.
 
-### `languages() → string[]`
+### `listLanguages() → string[]`
 
 The names of every language, built-in and added.
 
-### `addLanguage(name, language, aliases?)`
+### `registerLanguage(name, language, aliases?)`
 
 Adds a language, or replaces a built-in one. `aliases` are other names for it, such as `["py"]`.
 
@@ -131,11 +131,11 @@ See [React](react.md).
 
 `Language`, `Line`, `Token`, `TokenType`, `State`, `LanguageDef`, `StringDef`, `Rule`, `Stream`, `StreamUpdate`, `CodeView`, `MountOptions`, `LightUpOptions`, `LineOptions`, `CopyButtonOptions` and `Segment` are exported for TypeScript.
 
-## Standard names
+## Other names
 
-The names used by highlight.js and Prism also work, permanently, so code written for them (or suggested by an AI assistant) runs unchanged. The docs use the codelight.js names:
+codelight.js uses the same names as highlight.js and Prism, so code written for them (or suggested by an AI assistant) runs unchanged. Version 1.5 also added shorter names, which keep working:
 
-| Standard name | codelight.js name |
+| Name used in these docs | Also works |
 |---|---|
 | `highlightAll(root?, options?)` | `lightUp(root?, options?)` |
 | `highlightElement(code, lang, options)` | `lightUp(code, { lang, ...options })` |

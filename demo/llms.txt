@@ -10,13 +10,13 @@ npm package: codelight.js (npm install codelight.js). Browser global: codelight.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
 <script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
 <pre><code class="language-python">print("hello")</code></pre>
-<script>codelight.lightUp();</script>
+<script>codelight.highlightAll();</script>
 ```
 
-- `codelight.lightUp()` highlights every `<pre><code>` on the page. `lightUp(element)` highlights the blocks inside an element, or one `<code>` element. `lightUp(code, { lang: "ts" })` sets the language.
-- Options: `{ lineNumbers: true, highlightLines: "2,4-6", copyButton: true, lang }`. Attributes `data-line-numbers` and `data-highlight-lines="2,4-6"` on the `<pre>` do the same.
+- `codelight.highlightAll()` highlights every `<pre><code>` on the page. `highlightAll(element)` highlights the blocks inside an element. `highlightElement(code, "ts")` highlights one `<code>` element.
+- Options, as the last argument: `{ lineNumbers: true, highlightLines: "2,4-6", copyButton: true }`. Attributes `data-line-numbers` and `data-highlight-lines="2,4-6"` on the `<pre>` do the same.
 - The language comes from a `language-xxx` or `lang-xxx` class, or `data-lang`. `nohighlight` or `language-none` skips a block.
-- `highlightAll()` and `highlightElement()` (the highlight.js and Prism names) also work, permanently.
+- These are the same names highlight.js and Prism use. `lightUp()` is another name for `highlightAll()`.
 
 ## Highlight code as it arrives
 
@@ -50,7 +50,7 @@ const html = `<pre><code class="cl">${highlight(code, "js")}</code></pre>`;
 
 - `highlight(code, lang, options?)`: HTML string. `tokenize(code, lang)`: tokens per line.
 - `createStream(lang)`: streaming without the DOM; `push(chunk)` returns `{ lines, tail }`.
-- `addLanguage(name, language, aliases?)` (also `registerLanguage`), `defineLanguage({ keywords, lineComment, blockComment, strings, rules })`, `languages()` (also `listLanguages`), `getLanguage(name)`.
+- `registerLanguage(name, language, aliases?)`, `defineLanguage({ keywords, lineComment, blockComment, strings, rules })`, `listLanguages()`, `getLanguage(name)`.
 - `addCopyButton(codeElement)`, `injectTheme()`.
 
 ## Themes

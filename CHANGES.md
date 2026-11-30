@@ -1,5 +1,11 @@
 # Changes
 
+## 1.5.1
+
+- The docs, demo and examples use the standard names again: `highlightAll()`, `highlightElement()`, `registerLanguage()` and `listLanguages()`, the same as highlight.js and Prism.
+- `lightUp()`, `addLanguage()` and `languages()` from 1.5.0 keep working.
+- Each release now refreshes the jsDelivr cache, so `@1.x` links get it straight away.
+
 ## 1.5.0
 
 - **New names:** `lightUp()` highlights code on the page: every block, the blocks inside an element, or one `<code>` element (`lightUp(code, { lang })`). `addLanguage()` and `languages()` are the codelight.js names for `registerLanguage()` and `listLanguages()`.

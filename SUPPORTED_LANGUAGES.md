@@ -73,9 +73,9 @@ An unknown language shows as plain, escaped text.
 ## Adding a language
 
 ```js
-import { defineLanguage, addLanguage } from "codelight.js";
+import { defineLanguage, registerLanguage } from "codelight.js";
 
-addLanguage(
+registerLanguage(
   "gleam",
   defineLanguage({
     lineComment: ["//"],
