@@ -7,6 +7,9 @@
 <meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 27 languages, 12 KB.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311141a'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7aa8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffb86b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/default.min.css">
+<!-- highlight.js, only for the side-by-side comparison -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
 <style>
 :root{
   --bg:#ffffff;--surface:#f6f8fa;--border:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#cf222e;--accent-2:#953800;
@@ -74,12 +77,29 @@ h2{font-size:22px;margin:0 0 12px}
 .example pre{margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .example pre code.cl{padding:14px 16px;min-height:330px}
 .example textarea{display:none}
+.vs-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}
+.vs-bar label{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vs-pane{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.vs-head{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:14px}
+.vs-head span{color:var(--muted);font-size:13px}
+.vs-code{margin:0;height:340px;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.vs-code code{display:block;min-height:100%;padding:12px 14px !important;overflow:visible}
+.vs-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:1px solid var(--border)}
+.vs-stats div{padding:10px 14px}
+.vs-stats div+div{border-left:1px solid var(--border)}
+.vs-stats dt{font-size:12px;color:var(--muted)}
+.vs-stats dd{margin:2px 0 0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs-pane:last-child dd{color:var(--good)}
+.vs-note{color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .options{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14px;color:var(--muted)}
 .options label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .options input{accent-color:var(--accent);width:16px;height:16px}
 footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
 @media (max-width:720px){
   .grid{grid-template-columns:minmax(0,1fr)}
+  .vs{grid-template-columns:minmax(0,1fr)}
+  .vs-code{height:220px}
   .example pre code.cl{min-height:0}
   .stats{grid-template-columns:1fr}
   .msg.user{max-width:92%}
@@ -134,14 +154,160 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
     </div>
   </div>
 
-  <section>
+  <section id="side-by-side">
+    <h2>Side by side</h2>
+    <p class="section-lead">The same TypeScript file arrives four characters at a time into both panes. On the left, highlight.js highlights the whole file again on every update, the usual approach. On the right, codelight.js highlights each line once. Try selecting a line in each while it runs.</p>
+    <div class="vs-bar">
+      <button class="btn primary" id="vs-run" type="button">▶ Run both</button>
+      <label>Speed <select id="vs-speed"><option value="1">1 chunk per frame</option><option value="4" selected>4 chunks per frame</option><option value="12">12 chunks per frame</option></select></label>
+    </div>
+    <div class="vs">
+      <div class="vs-pane">
+        <div class="vs-head"><b>highlight.js</b><span>re-highlights everything</span></div>
+        <pre class="vs-code"><code class="hljs" id="vs-left"></code></pre>
+        <dl class="vs-stats"><div><dt>Last update</dt><dd id="l-last">–</dd></div><div><dt>Slowest</dt><dd id="l-max">–</dd></div><div><dt>Elements thrown away</dt><dd id="l-gone">–</dd></div></dl>
+      </div>
+      <div class="vs-pane">
+        <div class="vs-head"><b>codelight.js</b><span>highlights each line once</span></div>
+        <pre class="vs-code"><code id="vs-right"></code></pre>
+        <dl class="vs-stats"><div><dt>Last update</dt><dd id="r-last">–</dd></div><div><dt>Slowest</dt><dd id="r-max">–</dd></div><div><dt>Elements thrown away</dt><dd id="r-gone">–</dd></div></dl>
+      </div>
+    </div>
+    <p class="vs-note">Times include updating the page in your browser. They grow on the left as the file gets longer, and stay flat on the right.</p>
+<textarea id="vs-source" hidden>import { createHash } from "node:crypto";
+
+/** One cached response, with when it expires. */
+interface Entry<T> {
+  value: T;
+  expires: number;
+  etag: string;
+}
+
+export interface CacheOptions {
+  /** How long an entry stays fresh, in milliseconds. */
+  ttl?: number;
+  /** The most entries to keep; the oldest are dropped first. */
+  max?: number;
+  /** Called when an entry is dropped. */
+  onEvict?: (key: string) => void;
+}
+
+/**
+ * A small in-memory cache for API responses, with expiry, size limits and ETags.
+ * Not shared between processes: use Redis for that.
+ */
+export class ResponseCache<T = unknown> {
+  private readonly entries = new Map<string, Entry<T>>();
+  private hits = 0;
+  private misses = 0;
+
+  constructor(private readonly options: CacheOptions = {}) {}
+
+  get size(): number {
+    return this.entries.size;
+  }
+
+  /** The cached value, or undefined if it's missing or stale. */
+  get(key: string): T | undefined {
+    const entry = this.entries.get(key);
+    if (!entry || entry.expires < Date.now()) {
+      this.misses++;
+      if (entry) this.delete(key);
+      return undefined;
+    }
+    // Move to the end so the least recently used entry is first.
+    this.entries.delete(key);
+    this.entries.set(key, entry);
+    this.hits++;
+    return entry.value;
+  }
+
+  set(key: string, value: T, ttl = this.options.ttl ?? 60_000): string {
+    const etag = createHash("sha1").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+    this.entries.delete(key);
+    this.entries.set(key, { value, expires: Date.now() + ttl, etag });
+    const max = this.options.max ?? 1_000;
+    while (this.entries.size > max) {
+      const oldest = this.entries.keys().next().value as string;
+      this.delete(oldest);
+    }
+    return etag;
+  }
+
+  delete(key: string): boolean {
+    const removed = this.entries.delete(key);
+    if (removed) this.options.onEvict?.(key);
+    return removed;
+  }
+
+  /** True if the client's copy (from If-None-Match) is still current. */
+  isFresh(key: string, ifNoneMatch?: string | null): boolean {
+    const entry = this.entries.get(key);
+    return !!entry && !!ifNoneMatch && entry.etag === ifNoneMatch.replace(/^W\//, "").replace(/"/g, "");
+  }
+
+  stats() {
+    const total = this.hits + this.misses;
+    return {
+      size: this.entries.size,
+      hitRate: total ? Math.round((this.hits / total) * 100) : 0,
+      hits: this.hits,
+      misses: this.misses,
+    };
+  }
+}
+
+/** Wraps a fetch-style handler so repeat requests are served from the cache. */
+export function cached<T>(
+  cache: ResponseCache<T>,
+  load: (url: URL) => Promise<T>,
+): (request: Request) => Promise<Response> {
+  return async (request) => {
+    const url = new URL(request.url);
+    const key = `${request.method} ${url.pathname}${url.search}`;
+
+    if (cache.isFresh(key, request.headers.get("if-none-match"))) {
+      return new Response(null, { status: 304 });
+    }
+
+    let value = cache.get(key);
+    if (value === undefined) {
+      try {
+        value = await load(url);
+      } catch (err) {
+        console.error(`Failed to load ${url.pathname}:`, err);
+        return Response.json({ error: "Upstream error" }, { status: 502 });
+      }
+    }
+
+    const etag = cache.set(key, value);
+    return Response.json(value, {
+      headers: {
+        ETag: `"${etag}"`,
+        "Cache-Control": "private, max-age=60",
+        "X-Cache-Hit-Rate": `${cache.stats().hitRate}%`,
+      },
+    });
+  };
+}
+
+// Example: cache GitHub's API for a minute.
+const cache = new ResponseCache<object>({ ttl: 60_000, max: 500 });
+export const handler = cached(cache, async (url) => {
+  const res = await fetch(`https://api.github.com${url.pathname}`);
+  if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+  return res.json();
+});</textarea>
+  </section>
+
+  <section id="use">
     <h2>Use it</h2>
     <div class="grid">
       <div class="card">
         <h3>Code already on the page</h3>
         <p>Add two files and every <code>&lt;pre&gt;&lt;code class="language-xxx"&gt;</code> block is highlighted. No build step. The code boxes on this page work this way.</p>
-        <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js/build/styles/default.min.css"&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js/build/codelight.min.js"&gt;&lt;/script&gt;
+        <div class="snippet"><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1/build/styles/default.min.css"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/codelight.js@1/build/codelight.min.js"&gt;&lt;/script&gt;
 &lt;script&gt;codelight.highlightAll();&lt;/script&gt;</code></pre></div>
       </div>
       <div class="card">
@@ -710,6 +876,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
 </script>
 
 <script src="codelight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
 <script>
 (() => {
   const { mount, splitFences, listLanguages, createStream } = codelight;
@@ -739,7 +906,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
   applyTheme();
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
-  codelight.highlightAll(document.querySelector("section"));
+  codelight.highlightAll($("use"));
   /* ── Language examples ── */
   const NAMES = {
     javascript: ["JavaScript", "js, jsx, mjs"], typescript: ["TypeScript", "ts, mts"], tsx: ["TSX", ""],
@@ -772,6 +939,84 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
   $("langs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLanguage(b.dataset.lang); };
   for (const id of ["opt-numbers", "opt-mark", "opt-copy"]) $(id).onchange = () => showLanguage();
   showLanguage("python");
+
+  /* ── Side by side: highlight.js re-highlighting everything vs codelight.js ── */
+  {
+    const src = $("vs-source").value;
+    const left = $("vs-left");
+    const right = $("vs-right");
+    const hasHljs = typeof window.hljs !== "undefined";
+    const fmt = (ms) => (ms < 1 ? ms.toFixed(2) : ms < 10 ? ms.toFixed(1) : Math.round(ms)) + " ms";
+    // Counts elements removed from a pane: everything the browser had to throw away and rebuild.
+    const counter = (el) => {
+      let n = 0;
+      const mo = new MutationObserver((records) => {
+        for (const r of records) for (const node of r.removedNodes) if (node.nodeType === 1) n += 1 + node.querySelectorAll("*").length;
+      });
+      mo.observe(el, { childList: true, subtree: true });
+      return { get: () => n, reset: () => { mo.takeRecords(); n = 0; } };
+    };
+    const lc = counter(left);
+    const rc = counter(right);
+    const follow = (pre) => { if (pre.scrollHeight - pre.scrollTop - pre.clientHeight < 60) pre.scrollTop = pre.scrollHeight; };
+    let race = 0;
+    function runBoth() {
+      const id = ++race;
+      if (!hasHljs) left.textContent = "highlight.js didn't load, so only codelight.js runs.";
+      else left.textContent = "";
+      const view = mount(right, { lang: "ts" });
+      lc.reset();
+      rc.reset();
+      let i = 0, soFar = "", lMax = 0, rMax = 0;
+      const step = () => {
+        if (id !== race) return;
+        const per = Number($("vs-speed").value);
+        let lt = 0, rt = 0, k = 0;
+        for (; k < per && i < src.length; k++) {
+          const chunk = src.slice(i, i + 4);
+          i += 4;
+          soFar += chunk;
+          let t = performance.now();
+          if (hasHljs) {
+            left.innerHTML = hljs.highlight(soFar, { language: "typescript" }).value;
+            void left.offsetHeight;
+          }
+          lt += performance.now() - t;
+          t = performance.now();
+          view.write(chunk);
+          void right.offsetHeight;
+          rt += performance.now() - t;
+        }
+        if (k) {
+          lMax = Math.max(lMax, lt / k);
+          rMax = Math.max(rMax, rt / k);
+          if (hasHljs) {
+            $("l-last").textContent = fmt(lt / k);
+            $("l-max").textContent = fmt(lMax);
+          }
+          $("r-last").textContent = fmt(rt / k);
+          $("r-max").textContent = fmt(rMax);
+          follow(left.parentElement);
+          follow(right.parentElement);
+        }
+        // The observers report after this frame, so read their counts on the next one.
+        requestAnimationFrame(() => {
+          $("l-gone").textContent = hasHljs ? lc.get().toLocaleString() : "–";
+          $("r-gone").textContent = rc.get().toLocaleString();
+          if (i < src.length) step();
+          else $("vs-run").textContent = "▶ Run again";
+        });
+      };
+      $("vs-run").textContent = "Running…";
+      step();
+    }
+    $("vs-run").onclick = runBoth;
+    // Start once, when the section first comes into view.
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); runBoth(); }
+    }, { threshold: 0.3 });
+    io.observe($("side-by-side"));
+  }
 
   /* ── A tiny Markdown renderer for the text between code blocks ── */
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

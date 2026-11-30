@@ -8,3 +8,5 @@ node_modules/
 # The demo's copies of the browser files are made by `npm run demo` and in the Pages workflow.
 demo/codelight.min.js
 demo/styles/
+tools/bench/.out/
+tools/bench/raw.json

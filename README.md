@@ -39,8 +39,8 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 Add the stylesheet and the script, then highlight the page. Code blocks need a `language-xxx` class (what Markdown renderers already produce) or a `data-lang` attribute.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.0.0/build/styles/default.min.css">
-<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.0.0/build/codelight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1/build/codelight.min.js"></script>
 
 <pre><code class="language-python">print("hello")</code></pre>
 
