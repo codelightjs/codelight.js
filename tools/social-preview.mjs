@@ -33,7 +33,7 @@ pre code.cl{font:27px/1.55 "Cascadia Code",Consolas,monospace;padding:28px 34px}
 <div class="brand">${readFileSync(root + "assets/icon.svg", "utf8").replace(/width="\d+" height="\d+"/, 'width="78" height="78"')}<span>codelight<b>.js</b></span></div>
 <div class="tag">Syntax highlighting that keeps up with live code. No flicker, no dependencies.</div>
 <pre><code class="cl">${highlight(code, "ts")}<span class="cursor"></span></code></pre>
-<div class="facts"><span>15 KB</span><span>44 languages</span><span>React · script tag · Node</span></div>
+<div class="facts"><span>16 KB</span><span>50 languages</span><span>React · script tag · Node</span></div>
 </body></html>`;
 
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true });

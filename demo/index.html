@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>codelight.js</title>
-<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 44 languages, 15 KB.">
+<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 50 languages, 16 KB.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311141a'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7aa8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffb86b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/default.min.css">
 <!-- highlight.js, only for the side-by-side comparison -->
@@ -42,7 +42,7 @@ h1 span{color:var(--accent);white-space:nowrap}
 select,input[type=range]{font:inherit;font-size:14px}
 select{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:6px;padding:4px 6px}
 .spacer{flex:1}
-.messages{padding:18px;min-height:460px;background:var(--bg)}
+.messages{padding:18px;height:560px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg)}
 .msg{max-width:100%;margin-bottom:14px}
 .msg.user{margin-left:auto;width:fit-content;max-width:80%;background:var(--user);padding:10px 14px;border-radius:14px 14px 4px 14px}
 .msg.bot p{margin:0 0 10px}
@@ -77,7 +77,7 @@ h2{font-size:22px;margin:0 0 12px}
 .example pre{margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .example pre code.cl{padding:14px 16px;min-height:330px}
 .example textarea{display:none}
-/* No inner scrollbars: boxes grow with their content and long lines wrap. */
+/* Long lines wrap, so code never scrolls sideways. The chat and side-by-side panes scroll up and down. */
 .wrap pre,.wrap pre code{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
 .vs-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}
 .vs-bar label{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
@@ -86,6 +86,7 @@ h2{font-size:22px;margin:0 0 12px}
 .vs-head{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);font-size:14px}
 .vs-head span{color:var(--muted);font-size:13px}
 .vs-code{margin:0;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap .vs-code{height:340px;overflow-y:auto;overscroll-behavior:contain}
 .vs-code code{display:block;min-height:100%;padding:12px 14px !important;overflow:visible}
 .vs-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:1px solid var(--border)}
 .vs-stats div{padding:10px 14px}
@@ -101,6 +102,8 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
 @media (max-width:720px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .vs{grid-template-columns:minmax(0,1fr)}
+  .wrap .vs-code{height:240px}
+  .messages{height:460px}
   .example pre code.cl{min-height:0}
   .stats{grid-template-columns:1fr}
   .msg.user{max-width:92%}
@@ -340,7 +343,7 @@ for (const part of splitFences(replySoFar)) {
 
   <section>
     <h2>Languages</h2>
-    <p class="section-lead">44 languages, all in one 15 KB file. Pick one to see it highlighted.</p>
+    <p class="section-lead">50 languages, all in one 16 KB file. Pick one to see it highlighted.</p>
     <div class="langs" id="langs" role="toolbar" aria-label="Languages"></div>
     <div class="options" role="group" aria-label="Options">
       <label><input type="checkbox" id="opt-numbers" checked> Line numbers</label>
@@ -1015,6 +1018,101 @@ model Post {
   author   User @relation(fields: [authorId], references: [id])
   authorId Int
 }</textarea>
+<textarea data-lang="shellsession">$ npm create vite@latest my-app -- --template react-ts
+✔ Scaffolding project in ./my-app
+$ cd my-app && npm install
+added 214 packages in 9s
+$ npm run dev
+
+  VITE v6.0.0  ready in 312 ms
+  ➜  Local:   http://localhost:5173/
+user@laptop:~/my-app$ git commit -m "First commit" \
+    --author "Asha <asha@example.com>"
+[main (root-commit) 3f2a1c9] First commit
+(venv) $ pip install -r requirements.txt # Python deps
+Successfully installed fastapi-0.115.0</textarea>
+<textarea data-lang="http">### Create an order
+POST /api/orders HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9
+
+{
+  "items": [{ "sku": "TEA-01", "qty": 2 }],
+  "express": true
+}
+
+### The response
+HTTP/1.1 201 Created
+Location: /api/orders/1042
+Content-Type: application/json
+
+{ "id": 1042, "status": "pending", "total": 9.5 }</textarea>
+<textarea data-lang="scss">// Card component
+@use "sass:math";
+
+$radius: 12px;
+$brand: #6d28d9 !default;
+
+@mixin elevated($level: 1) {
+  box-shadow: 0 #{$level * 4}px 16px rgb(0 0 0 / 12%);
+}
+
+.card {
+  border-radius: $radius;
+  padding: math.div(24px, 2);
+  @include elevated(2);
+
+  &:hover { border-color: $brand; }
+  &__title { font-weight: 600; }
+
+  @media (max-width: 600px) { padding: 8px; }
+}</textarea>
+<textarea data-lang="mermaid">%% How a checkout works
+flowchart LR
+    A[Cart] --> B{Signed in?}
+    B -->|yes| C[Payment]
+    B -.->|no| D((Sign in))
+    D ==> C
+    C --> E[(Orders DB)]
+
+sequenceDiagram
+    participant U as User
+    participant API
+    U->>API: POST /orders
+    API-->>U: 201 Created
+    Note over U,API: The order is saved before payment</textarea>
+<textarea data-lang="latex">% Quadratic formula
+\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+\section{Solving $ax^2 + bx + c = 0$}
+The two roots cost \$0 to compute and are 100\% exact:
+\begin{equation}
+  x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\end{equation}
+When $b^2 - 4ac < 0$ there are no real roots.
+\begin{align}
+  a &= 1 \\
+  b &= -3
+\end{align}
+\end{document}</textarea>
+<textarea data-lang="vba">Option Explicit
+
+' Totals column B and shows the result
+Public Sub ShowTotal()
+    Dim ws As Worksheet, total As Double, i As Long
+    Set ws = ThisWorkbook.Sheets("Sales")
+
+    For i = 2 To ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+        If IsNumeric(ws.Cells(i, 2).Value) Then
+            total = total + ws.Cells(i, 2).Value
+        End If
+    Next i
+
+    MsgBox "Total: " & Format(total, "#,##0.00"), vbInformation
+End Sub</textarea>
     </div>
   </section>
 
@@ -1200,6 +1298,8 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     scala: ["Scala", "sc"], haskell: ["Haskell", "hs"], julia: ["Julia", "jl"], nginx: ["nginx", "nginx.conf"],
     makefile: ["Makefile", "make, mk"], ini: ["INI / .env", "env, properties, cfg"], protobuf: ["Protobuf", "proto"],
     solidity: ["Solidity", "sol"], groovy: ["Groovy / Gradle", "gradle"], nix: ["Nix", ""], cmake: ["CMake", "cmakelists.txt"], prisma: ["Prisma", ""],
+    shellsession: ["Shell session", "console, terminal"], http: ["HTTP", "https, rest"], scss: ["SCSS", "sass, less"],
+    mermaid: ["Mermaid", "mmd"], latex: ["LaTeX", "tex"], vba: ["VBA / VB.NET", "vb, vbnet, vbs"],
   };
   const samples = {};
   for (const t of document.querySelectorAll(".example textarea")) samples[t.dataset.lang] = t.value;
@@ -1242,6 +1342,8 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     };
     const lc = counter(left);
     const rc = counter(right);
+    // Keep each pane scrolled to the newest line, unless the reader has scrolled up to look at something.
+    const atEnd = (pre) => pre.scrollHeight - pre.scrollTop - pre.clientHeight < 8;
     let race = 0;
     function runBoth() {
       const id = ++race;
@@ -1255,6 +1357,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
         if (id !== race) return;
         const per = Number($("vs-speed").value);
         let lt = 0, rt = 0, k = 0;
+        const lEnd = atEnd(left.parentElement), rEnd = atEnd(right.parentElement);
         for (; k < per && i < src.length; k++) {
           const chunk = src.slice(i, i + 4);
           i += 4;
@@ -1279,6 +1382,8 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
           }
           $("r-last").textContent = fmt(rt / k);
           $("r-max").textContent = fmt(rMax);
+          if (lEnd) left.parentElement.scrollTop = left.parentElement.scrollHeight;
+          if (rEnd) right.parentElement.scrollTop = right.parentElement.scrollHeight;
         }
         // The observers report after this frame, so read their counts on the next one.
         requestAnimationFrame(() => {
@@ -1388,6 +1493,7 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
       const speed = Number($("speed").value);
       sent = Math.min(reply.length, sent + 1 + Math.floor(Math.random() * (2 + speed)));
       update(reply.slice(0, sent), sent >= reply.length);
+      if (messages.scrollHeight - messages.scrollTop - messages.clientHeight < 120) messages.scrollTop = messages.scrollHeight;
       if (sent < reply.length) timer = setTimeout(tick, 70 - speed * 6);
     }
     tick();

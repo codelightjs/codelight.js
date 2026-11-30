@@ -15,7 +15,7 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 
 [![npm version](https://img.shields.io/npm/v/codelight.js.svg)](https://www.npmjs.com/package/codelight.js)
 [![CI](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml/badge.svg)](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml)
-[![gzip size](https://img.shields.io/badge/gzip-15%20KB-blue)](https://www.npmjs.com/package/codelight.js)
+[![gzip size](https://img.shields.io/badge/gzip-16%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/codelightjs/codelight.js/blob/main/LICENSE)
 
 **[Live demo](https://codelightjs.github.io/)** · **[Documentation](https://github.com/codelightjs/codelight.js/blob/main/docs/README.md)**
@@ -27,7 +27,7 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 
 - **Keeps up with live code.** Each update costs one short line of work, however long the code already is. Re-highlighting the whole block on every update, the usual approach, gets slower as the code grows.
 - **Copes with half-finished Markdown.** Finds code blocks in Markdown that's still arriving, including a fence that hasn't closed and a closing fence that's only half there.
-- **Lightweight, no dependencies.** 15 KB gzipped with all 44 languages.
+- **Lightweight, no dependencies.** 16 KB gzipped with all 50 languages.
 - **Works anywhere.** Two files from a CDN, an npm package for bundlers, or a React component.
 - **Line numbers, highlighted lines and a copy button,** built in. Copying never includes the line numbers.
 - **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
@@ -38,7 +38,7 @@ A real 282-line TypeScript file arriving 4 characters at a time (2,538 updates),
 
 | | Whole file, as it arrives | Per update, late in the file | Finished file, once | Size, gzipped |
 |---|---|---|---|---|
-| **codelight.js** | **7.6 s** | **6.0 ms** | **21 ms** | 14.7 KB, 44 languages |
+| **codelight.js** | **7.6 s** | **6.0 ms** | **21 ms** | 16.3 KB, 50 languages |
 | highlight.js | 33.9 s | 24 ms | 23 ms | 11.1 KB, 1 language |
 | Prism | 35.3 s | 30 ms | 23 ms | 7.7 KB, 1 language |
 | Shiki | 218 s | 190 ms | 175 ms | 71.6 KB, 1 language |
@@ -165,7 +165,7 @@ Full details: [API reference](https://github.com/codelightjs/codelight.js/blob/m
 
 ## Languages
 
-44 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML, CSS, Kotlin, Swift, Dart, Lua, R, Terraform and Dockerfile. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
+50 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML, CSS, Kotlin, Swift, Dart, Lua, R, Terraform, Dockerfile, HTTP, Mermaid and LaTeX, plus terminal sessions. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
 
 ## Themes
 
@@ -215,7 +215,7 @@ codelight.js is built for code that's still arriving. For other jobs there are b
 - **Docs sites and blogs** with finished code: [Shiki](https://shiki.style) gives VS Code-accurate colours for 200+ languages, and [highlight.js](https://highlightjs.org) or [Prism](https://prismjs.com) cover far more languages.
 - **A React chat app that already uses Shiki**: [Streamdown](https://streamdown.ai) renders streaming Markdown with Shiki highlighting, and [`@shikijs/stream`](https://shiki.style/packages/stream) streams Shiki itself.
 
-codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 44 languages people write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
+codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 50 languages people write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
 
 ## Contributing
 

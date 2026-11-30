@@ -26,6 +26,12 @@ import toml from "./toml.js";
 import typescript, { tsx } from "./typescript.js";
 import xml from "./xml.js";
 import yaml from "./yaml.js";
+import shellsession from "./shellsession.js";
+import http from "./http.js";
+import scss from "./scss.js";
+import mermaid from "./mermaid.js";
+import latex from "./latex.js";
+import vba from "./vba.js";
 import lua from "./lua.js";
 import dart from "./dart.js";
 import elixir from "./elixir.js";
@@ -89,5 +95,11 @@ export const LANGUAGES = {
   nix,
   cmake,
   prisma,
+  shellsession,
+  http,
+  scss,
+  mermaid,
+  latex,
+  vba,
   plaintext: plain,
 };

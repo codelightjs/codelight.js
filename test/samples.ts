@@ -450,4 +450,88 @@ model User {
 
   @@map("users")
 }`,
+  shellsession: `$ npm install codelight.js
+added 1 package in 2s
+$ export NODE_ENV=production
+user@host:~/app$ docker run --rm \\
+    -p 8080:80 nginx # serve it
+Unable to find image 'nginx:latest' locally
+(venv) $ python -m pytest -q
+3 passed in 0.12s
+PS C:\\app> Get-ChildItem -Name`,
+  http: `### Create a user
+POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer abc123
+
+{
+  "name": "Asha",
+  "admin": false
+}
+
+###
+HTTP/1.1 201 Created
+Location: /api/users/42
+
+{"id": 42, "name": "Asha"}`,
+  scss: `// Card styles
+@use "sass:math";
+
+$radius: 12px;
+$brand: #6d28d9 !default;
+
+@mixin elevated($level: 1) {
+  box-shadow: 0 #{$level * 4}px 16px rgb(0 0 0 / 12%);
+}
+
+.card {
+  border-radius: $radius;
+  background: url(https://example.com/bg.png); // not a comment inside url()
+  @include elevated(2);
+
+  &:hover { border-color: $brand; }
+  %placeholder { margin: 0; }
+}`,
+  mermaid: `%% Checkout flow
+flowchart TD
+    A[Cart] --> B{Signed in?}
+    B -->|yes| C[Pay]
+    B -.->|no| D((Sign in))
+    D ==> C
+
+sequenceDiagram
+    participant U as User
+    U->>API: POST /orders
+    API-->>U: 201 Created
+    Note over U,API: Order saved`,
+  latex: `% Pythagoras
+\\documentclass{article}
+\\usepackage{amsmath}
+
+\\begin{document}
+\\section{Proof}
+For a right triangle, $a^2 + b^2 = c^2$, which costs \\$0 and is 100\\% true.
+\\begin{align}
+  c &= \\sqrt{a^2 + b^2} \\\\
+  E &= mc^2
+\\end{align}
+$$
+  \\int_0^1 x\\,dx = \\frac{1}{2}
+$$
+\\end{document}`,
+  vba: `Option Explicit
+
+' Totals the amounts in column B
+Public Function SumAmounts(ByVal ws As Worksheet) As Double
+    Dim total As Double, i As Long
+    For i = 2 To ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+        If Not IsEmpty(ws.Cells(i, 2).Value) Then
+            total = total + ws.Cells(i, 2).Value
+        End If
+    Next i
+    MsgBox "Total: " & Format(total, "0.00") & " (""approx."")", vbOKOnly
+    SumAmounts = total
+End Function
+Rem Done on #1/15/2026#`,
 };

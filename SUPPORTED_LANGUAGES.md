@@ -1,15 +1,15 @@
 # Supported languages
 
-All 44 are in every build. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
+All 50 are in every build. Use the name or any alias as the `lang` option, a `data-lang` attribute, or a `language-xxx` class. Names and aliases aren't case-sensitive.
 
 | Language | Name | Aliases |
 |---|---|---|
-| Bash, shell | `bash` | `sh`, `shell`, `zsh`, `shellscript`, `console`, `terminal` |
+| Bash, shell scripts | `bash` | `sh`, `shell`, `zsh`, `shellscript` |
 | C | `c` | `h` |
 | C++ | `cpp` | `c++`, `cc`, `cxx`, `hpp` |
 | C# | `csharp` | `cs`, `c#` |
 | CMake | `cmake` | `cmakelists.txt` |
-| CSS, SCSS, Less | `css` | `scss`, `less` |
+| CSS | `css` | |
 | Dart | `dart` | |
 | Diff, patch | `diff` | `patch` |
 | Dockerfile | `dockerfile` | `docker`, `containerfile` |
@@ -19,15 +19,18 @@ All 44 are in every build. Use the name or any alias as the `lang` option, a `da
 | Groovy, Gradle | `groovy` | `gradle`, `gvy`, `jenkinsfile` |
 | Haskell | `haskell` | `hs`, `lhs` |
 | HTML, XML, SVG | `xml` | `html`, `xhtml`, `svg`, `vue`, `svelte` |
+| HTTP requests and responses | `http` | `https`, `rest`, `rest-client` |
 | INI, .env, .properties | `ini` | `cfg`, `env`, `dotenv`, `properties`, `editorconfig`, `gitconfig` |
 | Java | `java` | |
 | JavaScript, JSX | `javascript` | `js`, `jsx`, `mjs`, `cjs`, `node` |
 | JSON | `json` | `jsonc`, `json5` |
 | Julia | `julia` | `jl` |
 | Kotlin | `kotlin` | `kt`, `kts` |
+| LaTeX, TeX | `latex` | `tex`, `context` |
 | Lua | `lua` | `luau` |
 | Makefile | `makefile` | `make`, `mk`, `mak`, `gnumakefile` |
 | Markdown | `markdown` | `md`, `mdx` |
+| Mermaid diagrams | `mermaid` | `mmd` |
 | nginx | `nginx` | `nginx.conf` |
 | Nix | `nix` | |
 | PHP | `php` | |
@@ -40,6 +43,8 @@ All 44 are in every build. Use the name or any alias as the `lang` option, a `da
 | Ruby | `ruby` | `rb` |
 | Rust | `rust` | `rs` |
 | Scala | `scala` | `sc` |
+| SCSS, Sass, Less | `scss` | `sass`, `less` |
+| Shell session (commands and output) | `shellsession` | `console`, `terminal`, `shell-session`, `sh-session` |
 | Solidity | `solidity` | `sol` |
 | SQL | `sql` | `postgres`, `postgresql`, `mysql`, `sqlite`, `plsql` |
 | Swift | `swift` | |
@@ -47,12 +52,16 @@ All 44 are in every build. Use the name or any alias as the `lang` option, a `da
 | TOML | `toml` | |
 | TypeScript | `typescript` | `ts`, `mts`, `cts` |
 | TypeScript with JSX | `tsx` | |
+| VBA, VB.NET, VBScript | `vba` | `vb`, `vbnet`, `vb.net`, `vbscript`, `vbs`, `visual-basic` |
 | YAML | `yaml` | `yml` |
 | Zig | `zig` | |
 
 **Code inside strings is highlighted as code:** `${…}` in JavaScript, TypeScript, Kotlin and Terraform; `{…}` in Python f-strings and C# `$"…"` strings; `\(…)` in Swift; `$(…)` in PowerShell.
 
 **Other details:**
+- Shell sessions highlight lines after a prompt (`$ `, `user@host:~$ `, `(venv) $ `, `PS C:> `) as Bash, and leave the output plain. A command ending in `` continues on the next line.
+- HTTP highlights the request or status line and headers, then the body as JSON. `###` separates requests, as in `.http` files.
+- In SCSS, the `//` inside `url(https://…)` isn't treated as a comment.
 - HTML highlights JavaScript inside `<script>` and CSS inside `<style>`. Vue and Svelte files are highlighted as HTML, so their templates, scripts and styles all get colour.
 - JavaScript regex literals are recognised.
 - Bash and Terraform heredocs (`<<EOF` … `EOF`) are recognised.
