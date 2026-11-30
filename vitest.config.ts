@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { transformSync } from "esbuild";
 import { defineConfig, type Plugin } from "vitest/config";
 
 // Themes are imported as text, the same way the build does it (tsup `loader: { ".css": "text" }`).
@@ -16,5 +17,6 @@ const cssAsText: Plugin = {
 
 export default defineConfig({
   plugins: [cssAsText],
+  define: { __CODELIGHT_THEME__: JSON.stringify(transformSync(readFileSync("src/styles/default.css", "utf8"), { loader: "css", minify: true }).code) },
   test: { environment: "node" },
 });

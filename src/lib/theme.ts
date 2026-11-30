@@ -1,7 +1,8 @@
-import defaultCss from "../styles/default.css";
+// Set at build time to src/styles/default.css, minified (tsup.config.ts and vitest.config.ts).
+declare const __CODELIGHT_THEME__: string;
 
-/** The default theme's CSS (light and dark, following the system setting). Same as `build/styles/default.css`. */
-export const themeCss: string = defaultCss;
+/** The default theme's CSS (light and dark, following the system setting). Same as `build/styles/default.min.css`. */
+export const themeCss: string = __CODELIGHT_THEME__;
 
 /**
  * Adds the default theme to the page once. Handy with the `<script>` build when you'd rather not add
