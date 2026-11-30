@@ -2,6 +2,7 @@
 export type TokenType =
   | "keyword"
   | "string"
+  | "regex"
   | "comment"
   | "number"
   | "function"

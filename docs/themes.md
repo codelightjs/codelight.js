@@ -42,6 +42,7 @@ Every colour is a CSS variable on `.cl`. Load a built-in theme, then override wh
 | `--cl-bg`, `--cl-fg` | Background and plain text |
 | `--cl-keyword` | `if`, `return`, `class`, `SELECT` |
 | `--cl-string` | Strings |
+| `--cl-regex` | JavaScript regex literals |
 | `--cl-comment` | Comments (also italic) |
 | `--cl-number` | Numbers, CSS colours and units |
 | `--cl-function` | Function calls and definitions, shell commands |
@@ -54,6 +55,9 @@ Every colour is a CSS variable on `.cl`. Load a built-in theme, then override wh
 | `--cl-tag` | HTML and JSX tags |
 | `--cl-attr` | HTML attributes, command-line flags, CSS pseudo-classes |
 | `--cl-meta` | Decorators, annotations, `#include`, doctypes |
+| `--cl-line-number` | Line numbers |
+| `--cl-mark-bg` | Background of highlighted lines |
+| `--cl-border` | Border of the Copy button |
 | `--cl-inserted`, `--cl-inserted-bg` | Added lines in a diff |
 | `--cl-deleted`, `--cl-deleted-bg` | Removed lines in a diff |
 
@@ -65,4 +69,8 @@ Highlighted code is plain HTML. Each token is a span with a `cl-` class:
 <code class="cl"><span class="cl-keyword">const</span> a <span class="cl-operator">=</span> <span class="cl-number">1</span></code>
 ```
 
-The classes are `cl-keyword`, `cl-string`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted` and `cl-deleted`. You can style them directly instead of using the variables. Streaming views also wrap each line in `<span class="cl-line">`.
+The classes are `cl-keyword`, `cl-string`, `cl-regex`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted` and `cl-deleted`. You can style them directly instead of using the variables.
+
+Lines are wrapped in `<span class="cl-line">` by `mount()`, and by everything else when line options are used. Numbered lines also have `cl-ln` (the number is a `::before` showing `data-line`) and highlighted lines have `cl-mark`. The Copy button is `.cl-copy`, and its `<pre>` gets `cl-has-copy`. Set `--cl-gutter` to widen the line-number column for very long files.
+
+Every colour in the built-in themes has at least 4.5:1 contrast on both the normal background and a highlighted line. The themes are generated, with that check, by `tools/build-themes.mjs`.

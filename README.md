@@ -15,7 +15,7 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 
 [![npm version](https://img.shields.io/npm/v/codelight.js.svg)](https://www.npmjs.com/package/codelight.js)
 [![CI](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml/badge.svg)](https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml)
-[![gzip size](https://img.shields.io/badge/gzip-8.4%20KB-blue)](https://www.npmjs.com/package/codelight.js)
+[![gzip size](https://img.shields.io/badge/gzip-12%20KB-blue)](https://www.npmjs.com/package/codelight.js)
 [![license](https://img.shields.io/npm/l/codelight.js.svg)](https://github.com/codelightjs/codelight.js/blob/main/LICENSE)
 
 **[Live demo](https://codelightjs.github.io/)** · **[Documentation](https://github.com/codelightjs/codelight.js/blob/main/docs/README.md)**
@@ -27,8 +27,9 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 
 - **Keeps up with live code.** Each update costs one short line of work, however long the code already is. Re-highlighting the whole block on every update, the usual approach, gets slower as the code grows.
 - **Copes with half-finished Markdown.** Finds code blocks in Markdown that's still arriving, including a fence that hasn't closed and a closing fence that's only half there.
-- **Tiny, no dependencies.** 8.4 KB gzipped with all 19 languages.
+- **Lightweight, no dependencies.** 12 KB gzipped with all 27 languages.
 - **Works anywhere.** Two files from a CDN, an npm package for bundlers, or a React component.
+- **Line numbers, highlighted lines and a copy button,** built in. Copying never includes the line numbers.
 - **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
 
 ## Quick start
@@ -127,23 +128,30 @@ Everything is available as a named import, on the default export (`import codeli
 
 | Function | What it does |
 |---|---|
-| `highlightAll(root?)` | Highlights every `<pre><code>` in `root` (the whole page by default) that isn't highlighted yet. Waits for the page to load if needed. |
-| `highlightElement(code, lang?)` | Highlights one finished code element in place. |
-| `mount(element, { lang })` | Streams highlighted code into an element. Returns a view with `write(chunk)`, `set(fullText)` and `reset(lang?)`. |
+| `highlightAll(root?, options?)`, `highlightAll(options)` | Highlights every `<pre><code>` in `root` (the whole page by default) that isn't highlighted yet. Waits for the page to load if needed. |
+| `highlightElement(code, lang?, options?)` | Highlights one finished code element in place. |
+| `mount(element, { lang, … })` | Shows highlighted code in an element and keeps it up to date. Returns a view with `write(chunk)`, `set(fullText)` and `reset(lang?)`. |
+| `addCopyButton(code)` | Adds a Copy button to the code's `<pre>`. |
 | `createStream(lang)` | The streaming core, without the DOM. `push(chunk)` returns `{ lines, tail }`: lines finished by this chunk, and the line still being written. |
-| `highlight(code, lang)` | HTML for finished code, to put inside `<pre><code class="cl">`. |
+| `highlight(code, lang, options?)` | HTML for finished code, to put inside `<pre><code class="cl">`. |
 | `tokenize(code, lang)` | Tokens for each line: `[{ type: "keyword", text: "const" }, …]`. |
 | `splitFences(markdown)` | Text and code blocks from Markdown that may still be streaming. |
 | `registerLanguage(name, language, aliases?)` | Adds a language. Build one with `defineLanguage({ keywords, lineComment, strings, … })`. |
 | `listLanguages()`, `getLanguage(name)` | The languages available. |
 | `injectTheme()` | Adds the default theme without a `<link>`. |
-| `<CodeLight code lang />` | React component, from `codelight.js/react`. Other props go on the `<pre>`. |
+| `<CodeLight code lang />` | React component, from `codelight.js/react`. Also takes `lineNumbers`, `highlightLines` and `copyButton`. Other props go on the `<pre>`. |
+
+**Options:** `lineNumbers: true` numbers the lines; `highlightLines: "2,5-7"` highlights lines; `copyButton: true` adds a Copy button (`highlightAll` and `highlightElement` only; React has its own prop). On a page, `data-line-numbers` and `data-highlight-lines="2,5-7"` on the `<pre>` or `<code>` do the same.
+
+```js
+codelight.highlightAll({ lineNumbers: true, copyButton: true });
+```
 
 Full details: [API reference](https://github.com/codelightjs/codelight.js/blob/main/docs/api.md) · [Streaming guide](https://github.com/codelightjs/codelight.js/blob/main/docs/streaming.md) · [Writing a language](https://github.com/codelightjs/codelight.js/blob/main/docs/languages.md) · [How it works](https://github.com/codelightjs/codelight.js/blob/main/docs/how-it-works.md)
 
 ## Languages
 
-19 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML and CSS. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
+27 languages, including JavaScript, TypeScript, Python, Bash, SQL, HTML, CSS, Kotlin, Swift and Terraform. See [SUPPORTED_LANGUAGES.md](https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md) for the full list and every alias. An unknown language shows as plain text, safely escaped.
 
 ## Themes
 
@@ -168,7 +176,7 @@ Colours are CSS variables, so your own theme is a few lines:
 }
 ```
 
-Tokens are `<span class="cl-keyword">`, or `cl-string`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted`, `cl-deleted`.
+Tokens are `<span class="cl-keyword">`, or `cl-string`, `cl-regex`, `cl-comment`, `cl-number`, `cl-function`, `cl-type`, `cl-constant`, `cl-variable`, `cl-property`, `cl-operator`, `cl-punctuation`, `cl-tag`, `cl-attr`, `cl-meta`, `cl-inserted`, `cl-deleted`.
 
 ## Project layout
 
@@ -193,7 +201,7 @@ codelight.js is built for code that's still arriving. For other jobs there are b
 - **Docs sites and blogs** with finished code: [Shiki](https://shiki.style) gives VS Code-accurate colours for 200+ languages, and [highlight.js](https://highlightjs.org) or [Prism](https://prismjs.com) cover far more languages.
 - **A React chat app that already uses Shiki**: [Streamdown](https://streamdown.ai) renders streaming Markdown with Shiki highlighting, and [`@shikijs/stream`](https://shiki.style/packages/stream) streams Shiki itself.
 
-codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 19 languages chat assistants write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
+codelight.js is the small option: no dependencies, no WebAssembly, any framework, and accurate enough for the 27 languages people write most. Its highlighting is rule-based, so unusual syntax can be coloured less precisely than in Shiki.
 
 ## Contributing
 

@@ -119,4 +119,97 @@ jobs:
  const a = 1;
 -const b = 2;
 +const b = 3;`,
+  kotlin: `@Serializable
+data class User(val name: String, val age: Int = 0)
+
+fun greet(users: List<User>): String {
+    val names = users.joinToString { it.name } // comma separated
+    return """
+        Hello, \${names}!
+    """.trimIndent()
+}
+val label = "Total: \${users.size} users"`,
+  swift: `import SwiftUI
+
+struct Greeting: View {
+    @State private var count = 0
+    let name: String
+
+    var body: some View {
+        Text("Hello, \\(name)! Clicked \\(count + 1) times")
+            .padding()
+    }
+}`,
+  dockerfile: `# Build stage
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci && npm run build
+ENV NODE_ENV=production PORT=\${PORT:-8080}
+COPY --from=build /app/dist ./dist
+CMD ["node", "dist/server.js"]`,
+  toml: `# Cargo.toml
+[package]
+name = "codelight"
+version = "1.2.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+
+[[bin]]
+path = 'src/main.rs'
+released = 2026-11-30T10:00:00Z
+enabled = true`,
+  markdown: `# Getting started
+
+Install **codelight.js** with \`npm i codelight.js\`, then read the [docs](https://example.com/docs).
+
+> Note: it has *no* dependencies.
+
+- Fast
+- Light
+1. Install
+
+\`\`\`js
+codelight.highlightAll();
+\`\`\``,
+  graphql: `# Fetch a user and their posts
+query GetUser($id: ID!, $first: Int = 10) {
+  user(id: $id) {
+    name
+    posts(first: $first) @include(if: true) {
+      ...PostFields
+    }
+  }
+}
+
+type Post implements Node {
+  id: ID!
+  title: String
+}`,
+  powershell: `<# Backs up the logs #>
+param([string]$Path = "C:\\logs")
+
+$files = Get-ChildItem -Path $Path -Filter *.log
+foreach ($file in $files) {
+    if ($file.Length -gt 1MB -and $true) {
+        Copy-Item $file.FullName -Destination "D:\\backup" # copy big ones
+    }
+}
+Write-Host "Done: $($files.Count) files"`,
+  hcl: `# An S3 bucket
+resource "aws_s3_bucket" "site" {
+  bucket = "\${var.project}-site"
+  count  = var.enabled ? 1 : 0
+
+  tags = {
+    Name = "Website"
+  }
+}
+
+variable "project" {
+  type    = string
+  default = "codelight"
+}`,
 };

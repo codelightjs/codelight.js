@@ -1,4 +1,4 @@
-import type { Language, Line, State, TokenType } from "./types.js";
+import type { Language, Line, TokenType } from "./types.js";
 
 /** Collects tokens for one line, merging neighbours of the same type. */
 export class LineBuilder {
@@ -21,6 +21,11 @@ export interface StringDef {
   multiline?: boolean;
   /** Default "string". */
   type?: TokenType;
+  /**
+   * Code inside the string, highlighted as code: `["${", "}"]` for JavaScript template literals,
+   * `["{", "}"]` for Python f-strings (where `{{` stays literal), `["\\(", ")"]` for Swift.
+   */
+  interpolate?: [open: string, close: string];
 }
 
 export interface Rule {
@@ -47,13 +52,23 @@ export interface LanguageDef {
   classNames?: boolean;
   /** A name followed by `(` is a function. Default true. */
   calls?: boolean;
+  /** Colour numbers. Default true. Prose formats like Markdown turn this off. */
+  numbers?: boolean;
+  /** Colour operators such as `=` and `&&`. Default true. */
+  operators?: boolean;
+  /** Shell-style heredocs: `<<EOF` … `EOF`, `<<-EOF`, `<<'EOF'`. */
+  heredoc?: boolean;
 }
 
-interface Open {
-  close: string;
-  type: TokenType;
-  escape: boolean;
-}
+/**
+ * The state between lines is a small stack, so code inside a string inside code works:
+ * `const s = \`Hi ${user.name}\``.
+ */
+type Frame =
+  | { t: "comment"; close: string }
+  | { t: "string"; s: Required<Omit<StringDef, "interpolate">> & { interpolate?: [string, string] } }
+  | { t: "code"; close: string; open: string; depth: number }
+  | { t: "heredoc"; end: string; dash: boolean };
 
 const words = (list: string | undefined, ci: boolean) =>
   new Set((list ?? "").split(/\s+/).filter(Boolean).map((w) => (ci ? w.toLowerCase() : w)));
@@ -64,19 +79,9 @@ const IDENT = /[A-Za-z_$][\w$]*/;
 const SPACE = /\s+/y;
 const OPERATOR = /[+\-*/%=<>!&|^~?:]+/y;
 const CALL = /\s*\(/y;
+const HEREDOC = /<<(-?)\s*(['"]?)([A-Za-z_]\w*)\2/y;
 const PUNCTUATION = "()[]{},;.";
-
-/** Index just past `close`, skipping escaped characters, or -1 if it isn't on this line. */
-function findClose(line: string, from: number, close: string, escape: boolean): number {
-  for (let j = from; j < line.length; j++) {
-    if (escape && line[j] === "\\") {
-      j++;
-      continue;
-    }
-    if (line.startsWith(close, j)) return j + close.length;
-  }
-  return -1;
-}
+const PAIRS: Record<string, string> = { "}": "{", ")": "(", "]": "[" };
 
 /** Builds a language from keyword lists and comment and string rules. */
 export function defineLanguage(def: LanguageDef): Language {
@@ -87,9 +92,13 @@ export function defineLanguage(def: LanguageDef): Language {
   const variables = words(def.variables, ci);
   const builtins = words(def.builtins, ci);
   const rules = (def.rules ?? []).map((r) => ({ match: sticky(r.match), type: r.type }));
-  const strings = [...(def.strings ?? [])].sort((a, b) => b.open.length - a.open.length);
+  const strings = [...(def.strings ?? [])]
+    .sort((a, b) => b.open.length - a.open.length)
+    .map((s) => ({ open: s.open, close: s.close ?? s.open, escape: s.escape ?? true, multiline: s.multiline ?? false, type: s.type ?? "string", interpolate: s.interpolate }));
   const ident = sticky(def.identifier ?? IDENT);
   const calls = def.calls ?? true;
+  const numbers = def.numbers ?? true;
+  const operators = def.operators ?? true;
 
   function classify(word: string, line: string, end: number): TokenType | undefined {
     const k = ci ? word.toLowerCase() : word;
@@ -109,41 +118,101 @@ export function defineLanguage(def: LanguageDef): Language {
   return {
     tokenizeLine(line, state) {
       const out = new LineBuilder();
-      let open = state as Open | null;
+      // Frames are never changed once returned, so copy the stack and replace frames, never edit them.
+      const stack: Frame[] = state ? [...(state as Frame[])] : [];
+      const top = () => stack[stack.length - 1];
+      let heredoc: Frame | undefined;
       let i = 0;
+      let m: RegExpExecArray | null;
 
-      if (open) {
-        const end = findClose(line, 0, open.close, open.escape);
-        if (end < 0) {
-          out.add(open.type, line);
-          return { tokens: out.tokens, state: open };
-        }
-        out.add(open.type, line.slice(0, end));
-        i = end;
-        open = null;
+      // Inside a heredoc, each line is text until the terminator line.
+      const doc = top();
+      if (doc?.t === "heredoc") {
+        if ((doc.dash ? line.replace(/^\t+/, "") : line) === doc.end) {
+          out.add("meta", line);
+          stack.pop();
+        } else out.add("string", line);
+        return { tokens: out.tokens, state: stack.length ? stack : null };
       }
 
       scan: while (i < line.length) {
+        const f = top();
+
+        if (f?.t === "comment") {
+          const end = line.indexOf(f.close, i);
+          if (end < 0) {
+            out.add("comment", line.slice(i));
+            break;
+          }
+          out.add("comment", line.slice(i, end + f.close.length));
+          i = end + f.close.length;
+          stack.pop();
+          continue;
+        }
+
+        if (f?.t === "string") {
+          const s = f.s;
+          for (let j = i; j < line.length; j++) {
+            if (s.interpolate && line.startsWith(s.interpolate[0], j)) {
+              // `{{` is a literal brace in f-strings and C# interpolated strings.
+              if (s.interpolate[0] === "{" && line[j + 1] === "{") {
+                j++;
+                continue;
+              }
+              out.add(s.type, line.slice(i, j));
+              out.add("punctuation", s.interpolate[0]);
+              i = j + s.interpolate[0].length;
+              const close = s.interpolate[1];
+              stack.push({ t: "code", close, open: PAIRS[close] ?? "", depth: 0 });
+              continue scan;
+            }
+            if (s.escape && line[j] === "\\") {
+              j++;
+              continue;
+            }
+            if (line.startsWith(s.close, j)) {
+              out.add(s.type, line.slice(i, j + s.close.length));
+              i = j + s.close.length;
+              stack.pop();
+              continue scan;
+            }
+          }
+          out.add(s.type, line.slice(i));
+          break;
+        }
+
+        // Code: at the top level, or inside an interpolation.
+        if (f?.t === "code") {
+          if (f.depth === 0 && line.startsWith(f.close, i)) {
+            out.add("punctuation", f.close);
+            i += f.close.length;
+            stack.pop();
+            continue;
+          }
+          const ch = line[i];
+          if (ch === f.open || (f.depth > 0 && ch === f.close)) {
+            stack[stack.length - 1] = { ...f, depth: f.depth + (ch === f.open ? 1 : -1) };
+            out.add("punctuation", ch);
+            i++;
+            continue;
+          }
+        }
+
         for (const r of rules) {
           r.match.lastIndex = i;
-          const m = r.match.exec(line);
-          if (m && m[0]) {
-            out.add(r.type, m[0]);
-            i += m[0].length;
+          const hit = r.match.exec(line);
+          if (hit && hit[0]) {
+            out.add(r.type, hit[0]);
+            i += hit[0].length;
             continue scan;
           }
         }
         // Block comments first, so an opener like Lua's `--[[` wins over the `--` line comment.
         for (const [o, c] of def.blockComment ?? []) {
           if (!line.startsWith(o, i)) continue;
-          const end = line.indexOf(c, i + o.length);
-          if (end < 0) {
-            out.add("comment", line.slice(i));
-            open = { close: c, type: "comment", escape: false };
-            break scan;
-          }
-          out.add("comment", line.slice(i, end + c.length));
-          i = end + c.length;
+          out.add("comment", o);
+          i += o.length;
+          stack.push({ t: "comment", close: c });
           continue scan;
         }
         for (const p of def.lineComment ?? []) {
@@ -154,23 +223,21 @@ export function defineLanguage(def: LanguageDef): Language {
         }
         for (const s of strings) {
           if (!line.startsWith(s.open, i)) continue;
-          const type = s.type ?? "string";
-          const close = s.close ?? s.open;
-          const escape = s.escape ?? true;
-          const end = findClose(line, i + s.open.length, close, escape);
-          if (end < 0) {
-            out.add(type, line.slice(i));
-            if (s.multiline) open = { close, type, escape };
-            break scan;
-          }
-          out.add(type, line.slice(i, end));
-          i = end;
+          out.add(s.type, s.open);
+          i += s.open.length;
+          stack.push({ t: "string", s });
           continue scan;
         }
+        if (def.heredoc && (m = (HEREDOC.lastIndex = i, HEREDOC.exec(line)))) {
+          out.add("operator", `<<${m[1]}`);
+          out.add("meta", m[0].slice(2 + m[1]!.length));
+          heredoc = { t: "heredoc", end: m[3]!, dash: !!m[1] };
+          i += m[0].length;
+          continue;
+        }
 
-        let m: RegExpExecArray | null;
         NUMBER.lastIndex = i;
-        if ((m = NUMBER.exec(line))) {
+        if (numbers && (m = NUMBER.exec(line))) {
           out.add("number", m[0]);
           i += m[0].length;
           continue;
@@ -189,7 +256,7 @@ export function defineLanguage(def: LanguageDef): Language {
         }
         OPERATOR.lastIndex = i;
         if ((m = OPERATOR.exec(line))) {
-          out.add("operator", m[0]);
+          out.add(operators ? "operator" : undefined, m[0]);
           i += m[0].length;
           continue;
         }
@@ -197,7 +264,12 @@ export function defineLanguage(def: LanguageDef): Language {
         out.add(PUNCTUATION.includes(ch) ? "punctuation" : undefined, ch);
         i++;
       }
-      return { tokens: out.tokens, state: open };
+
+      // A string that can't span lines ends with the line, along with anything opened inside it.
+      const cut = stack.findIndex((fr) => fr.t === "string" && !fr.s.multiline);
+      if (cut >= 0) stack.length = cut;
+      if (heredoc) stack.push(heredoc);
+      return { tokens: out.tokens, state: stack.length ? stack : null };
     },
   };
 }
@@ -206,3 +278,4 @@ export function defineLanguage(def: LanguageDef): Language {
 export const plain: Language = {
   tokenizeLine: (line) => ({ tokens: line ? [{ text: line }] : [], state: null }),
 };
+

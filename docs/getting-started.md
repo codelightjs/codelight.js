@@ -32,6 +32,22 @@ To highlight a single element, optionally with a language:
 codelight.highlightElement(codeElement, "python");
 ```
 
+## Line numbers, highlighted lines and a copy button
+
+For every block on the page:
+
+```js
+codelight.highlightAll({ lineNumbers: true, copyButton: true });
+```
+
+Or per block, with attributes on the `<pre>` (or `<code>`):
+
+```html
+<pre data-line-numbers data-highlight-lines="2,4-5"><code class="language-py">…</code></pre>
+```
+
+Line numbers are added with CSS, so copying the code never includes them. The Copy button copies the whole block and shows "Copied" for a moment.
+
 ## With a bundler
 
 ```sh

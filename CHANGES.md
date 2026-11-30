@@ -1,5 +1,17 @@
 # Changes
 
+## 1.3.0
+
+- **8 new languages:** Kotlin, Swift, Dockerfile, TOML, Markdown, GraphQL, PowerShell and Terraform/HCL. 27 in all.
+- **Code inside strings is highlighted as code:** `${…}` in JavaScript, TypeScript, Kotlin and Terraform; `{…}` in Python f-strings and C# `$"…"` strings; `\(…)` in Swift; `$(…)` in PowerShell.
+- **JavaScript regex literals** are recognised, without mistaking division for a regex.
+- **Bash and Terraform heredocs** (`<<EOF` … `EOF`) are recognised.
+- **Line numbers and highlighted lines:** `lineNumbers` and `highlightLines` options, or `data-line-numbers` and `data-highlight-lines` attributes. They work while code streams in, too.
+- **Copy button:** `addCopyButton()`, the `copyButton` option, and a `copyButton` prop in React.
+- `highlightAll(options)` can take options without a root.
+- Themes: new `regex`, `line-number`, `mark-bg` and `border` colours. Every colour still meets 4.5:1 contrast, now also on highlighted lines.
+- Size: 12 KB gzipped with all 27 languages.
+
 ## 1.2.0
 
 - README: new introduction in simpler words: syntax highlighting that keeps up with live code.

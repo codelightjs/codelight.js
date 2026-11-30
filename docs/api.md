@@ -4,19 +4,29 @@ Every function is a named export, a property of the default export (`import code
 
 ## Code on the page
 
-### `highlightAll(root?)`
+### `highlightAll(root?, options?)` or `highlightAll(options)`
 
 Highlights every `<pre><code>` inside `root` (default: the whole document) that doesn't have a `data-cl` attribute yet. If the document is still loading, it waits for `DOMContentLoaded`. The language comes from `data-lang` on the code or its `<pre>`, or a `language-xxx` class.
 
-### `highlightElement(code, lang?)`
+| Option | |
+|---|---|
+| `lineNumbers` | Number the lines. Same as a `data-line-numbers` attribute on the `<pre>` or `<code>`. |
+| `highlightLines` | Lines to highlight: `"3"`, `"1,4-6"`, `5` or `[1, 4]`. Same as `data-highlight-lines="1,4-6"`. |
+| `copyButton` | Add a Copy button to each `<pre>`. |
 
-Highlights one element in place from its text. Adds the `cl` class and `data-cl="<lang>"`.
+### `highlightElement(code, lang?, options?)`
+
+Highlights one element in place from its text, with the same options. Adds the `cl` class and `data-cl="<lang>"`.
+
+### `addCopyButton(code, { label?, copiedLabel? }?)`
+
+Adds a Copy button to the `<pre>` around `code`, once. It copies the code's text (never the line numbers) and shows "Copied" for a moment. Adds the `cl-has-copy` class to the `<pre>`.
 
 ## Streaming
 
 ### `mount(element, options?) → CodeView`
 
-Makes `element` a view for streaming code. `options.lang` is the language. Adds the `cl` class.
+Makes `element` a view for code that keeps changing. Options: `lang`, `lineNumbers` and `highlightLines`. Lines are numbered as they arrive. Adds the `cl` class.
 
 | `CodeView` | |
 |---|---|
@@ -49,9 +59,9 @@ See [Streaming](streaming.md) for how it handles partial fences.
 
 ## Finished code
 
-### `highlight(code, lang?) → string`
+### `highlight(code, lang?, options?) → string`
 
-HTML for the code, without a wrapper. Put it inside `<pre><code class="cl">`.
+HTML for the code, without a wrapper. Put it inside `<pre><code class="cl">`. With `lineNumbers` or `highlightLines`, each line is wrapped in `<span class="cl-line" data-line="n">`.
 
 ### `tokenize(code, lang?) → Line[]`
 

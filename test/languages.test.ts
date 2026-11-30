@@ -39,7 +39,7 @@ describe("JavaScript and TypeScript", () => {
   });
 
   it("template literals and block comments carry across lines", () => {
-    expect(ts).toContain("string:`Loaded ${path}");
+    expect(ts).toEqual(expect.arrayContaining(["string:`Loaded ", "punctuation:${", "punctuation:}"]));
     expect(ts).toContain("string:across lines`");
     expect(ts).toContain("comment:/* a block");
     expect(ts).toContain("comment:     comment */");
@@ -71,7 +71,8 @@ describe("Python", () => {
         "function:greet",
         "variable:self",
         "comment:# say hi",
-        `string:f"Hi {other.name}, I'm {self.name}"`,
+        'string:f"Hi ',
+        "string:, I'm ",
         "constant:None",
         "type:str",
       ]),
@@ -163,7 +164,7 @@ describe("Other languages", () => {
   });
   it("C#: verbatim strings across lines, interpolated strings", () => {
     const cs = tokens(SAMPLES.csharp!, "cs");
-    expect(cs).toEqual(expect.arrayContaining(["keyword:record", "type:string", 'string:@"C:\\temp', 'string:next line"', 'string:$"User {Name}"', "keyword:override"]));
+    expect(cs).toEqual(expect.arrayContaining(["keyword:record", "type:string", 'string:@"C:\\temp', 'string:next line"', 'string:$"User ', "type:Name", "keyword:override"]));
   });
   it("PHP: tags and variables", () => {
     expect(tokens(SAMPLES.php!, "php")).toEqual(expect.arrayContaining(["meta:<?php", "variable:$name", "keyword:echo", "comment:// greet", "type:int", "meta:?>"]));
@@ -185,9 +186,9 @@ describe("Other languages", () => {
 });
 
 describe("languages and aliases", () => {
-  it("has 19 languages plus plain text, and resolves common aliases", () => {
-    expect(listLanguages().filter((l) => l !== "plaintext")).toHaveLength(19);
-    for (const alias of ["js", "jsx", "ts", "py", "sh", "shell", "zsh", "console", "yml", "rs", "golang", "c++", "cs", "rb", "xml", "svg", "jsonc", "postgres", "scss", "patch", "TS", " Python "]) {
+  it("has 27 languages plus plain text, and resolves common aliases", () => {
+    expect(listLanguages().filter((l) => l !== "plaintext")).toHaveLength(27);
+    for (const alias of ["js", "jsx", "ts", "py", "sh", "shell", "zsh", "console", "yml", "rs", "golang", "c++", "cs", "rb", "xml", "svg", "jsonc", "postgres", "scss", "patch", "kt", "md", "gql", "ps1", "pwsh", "tf", "terraform", "docker", "TS", " Python "]) {
       expect(getLanguage(alias), alias).toBeDefined();
     }
   });
@@ -242,5 +243,87 @@ describe("examples from the docs", () => {
       "string:b]]",
       "punctuation:)",
     ]);
+  });
+});
+
+describe("code inside strings", () => {
+  it("JavaScript template literals highlight ${…} as code, across lines and with nested braces", () => {
+    const js = tokens("const s = `Hi ${user.name}, you have ${count + {a: 1}.a}\nitems ${list.map((x) => `<${x}>`)}`;", "js");
+    expect(js).toEqual(expect.arrayContaining(["string:`Hi ", "punctuation:${", "operator:+", "number:1", "string:items ", "function:map", "string:`<", "string:>`", "string:`"]));
+  });
+  it("Python f-strings highlight {…} as code; {{ }} stay literal", () => {
+    const py = tokens(`print(f"{name!r:>{width}} {{literal}} {d['k']}")`, "py");
+    expect(py).toEqual(expect.arrayContaining(['string:f"', "string: {{literal}} ", "string:'k'"]));
+    expect(py).not.toContain("string:{literal}");
+  });
+  it("Kotlin, Swift, C#, HCL and PowerShell interpolation", () => {
+    expect(tokens('"Total: ${users.size}"', "kotlin")).toEqual(["string:\"Total: ", "punctuation:${", "punctuation:.", "punctuation:}", 'string:"']);
+    expect(tokens(String.raw`"Hi \(name)!"`, "swift")).toEqual(['string:"Hi ', String.raw`punctuation:\(`, "punctuation:)", 'string:!"']);
+    expect(tokens('$"{a} and {{b}}"', "cs")).toEqual(['string:$"', "punctuation:{", "punctuation:}", 'string: and {{b}}"']);
+    expect(tokens('bucket = "${var.name}-site"', "tf")).toEqual(expect.arrayContaining(["property:bucket", "punctuation:${", 'string:-site"']));
+    expect(tokens('"Done: $($files.Count) files"', "ps1")).toEqual(expect.arrayContaining(["punctuation:$(", "variable:$files", 'string: files"']));
+  });
+  it("a string that isn't closed doesn't leak onto the next line", () => {
+    expect(tokens('x = "oops\ny = 1', "py")).toEqual(['operator:=', 'string:"oops', "operator:=", "number:1"]);
+  });
+});
+
+describe("JavaScript regex literals", () => {
+  it("are regexes where an expression can start, and division elsewhere", () => {
+    const js = tokenize(String.raw`const re = /ab+c\/d/gi; const x = a / b / c; s.replace(/[/\]]+/g, "")`, "js")[0]!;
+    expect(js.filter((t) => t.type === "regex").map((t) => t.text)).toEqual([String.raw`/ab+c\/d/gi`, String.raw`/[/\]]+/g`]);
+    expect(js.filter((t) => t.text === "/")).toHaveLength(2);
+  });
+  it("don't swallow JSX closing tags, comments or arrow functions", () => {
+    expect(tokens("<Item key={i} />; // done", "jsx")).not.toContain(expect.stringMatching(/^regex:/));
+    expect(tokens("x = y; /* note */ z", "js")).toContain("comment:/* note */");
+  });
+});
+
+describe("Bash heredocs", () => {
+  it("treat the body as text until the terminator", () => {
+    const sh = tokenize("cat <<EOF > out.txt\nHello $USER; if fi\nEOF\necho done", "bash");
+    expect(sh[0]!.map((t) => `${t.type}:${t.text}`)).toEqual(expect.arrayContaining(["function:cat", "operator:<<", "meta:EOF", "operator:>"]));
+    expect(sh[1]).toEqual([{ type: "string", text: "Hello $USER; if fi" }]);
+    expect(sh[2]).toEqual([{ type: "meta", text: "EOF" }]);
+    expect(sh[3]![0]).toEqual({ type: "function", text: "echo" });
+  });
+  it("<<- allows indented terminators, and quoted names work", () => {
+    const sh = tokenize("cat <<-'END'\n\ttext\n\tEND\nls", "sh");
+    expect(sh[2]).toEqual([{ type: "meta", text: "\tEND" }]);
+    expect(sh[3]![0]!.type).toBe("function");
+  });
+});
+
+describe("new languages", () => {
+  it("Kotlin", () => {
+    expect(tokens(SAMPLES.kotlin!, "kt")).toEqual(expect.arrayContaining(["meta:@Serializable", "keyword:data", "keyword:class", "keyword:fun", "function:greet", "type:String", "comment:// comma separated", 'string:"""', "function:trimIndent"]));
+  });
+  it("Swift", () => {
+    expect(tokens(SAMPLES.swift!, "swift")).toEqual(expect.arrayContaining(["keyword:import", "keyword:struct", "type:Greeting", "meta:@State", "keyword:private", "keyword:some", "function:Text", String.raw`punctuation:\(`, "function:padding"]));
+  });
+  it("Dockerfile: instructions only at the start of a line", () => {
+    const d = tokens(SAMPLES.dockerfile!, "dockerfile");
+    expect(d).toEqual(expect.arrayContaining(["comment:# Build stage", "keyword:FROM", "keyword:AS", "keyword:RUN", "attr:--from", "variable:${PORT:-8080}", 'string:"node"']));
+    expect(d.filter((t) => t === "keyword:RUN")).toHaveLength(1);
+    expect(d).not.toContain("keyword:run");
+  });
+  it("TOML", () => {
+    expect(tokens(SAMPLES.toml!, "toml")).toEqual(expect.arrayContaining(["tag:[package]", "property:name", 'string:"codelight"', "tag:[[bin]]", "string:'src/main.rs'", "number:2026-11-30T10:00:00Z", "constant:true"]));
+  });
+  it("Markdown: structure is coloured, prose stays plain", () => {
+    const md = tokens(SAMPLES.markdown!, "md");
+    expect(md).toEqual(expect.arrayContaining(["keyword:# Getting started", "type:**codelight.js**", "string:`npm i codelight.js`", "function:[docs](https://example.com/docs)", "meta:```js"]));
+    expect(md).not.toContain("keyword:with");
+    expect(md.some((t) => t.startsWith("number:") || t.startsWith("operator:"))).toBe(false);
+  });
+  it("GraphQL", () => {
+    expect(tokens(SAMPLES.graphql!, "gql")).toEqual(expect.arrayContaining(["keyword:query", "variable:$id", "type:ID", "meta:@include", "operator:...", "keyword:implements", "property:title"]));
+  });
+  it("PowerShell", () => {
+    expect(tokens(SAMPLES.powershell!, "pwsh")).toEqual(expect.arrayContaining(["comment:<# Backs up the logs #>", "keyword:param", "type:[string]", "function:Get-ChildItem", "attr:-Path", "operator:-gt", "constant:$true", String.raw`string:"C:\logs"`]));
+  });
+  it("Terraform / HCL", () => {
+    expect(tokens(SAMPLES.hcl!, "terraform")).toEqual(expect.arrayContaining(["keyword:resource", 'string:"aws_s3_bucket"', "property:bucket", "property:count", "keyword:variable", "type:string"]));
   });
 });

@@ -13,7 +13,14 @@ import "codelight.js/styles/default.css";
 |---|---|---|
 | `code` | `string` | The code so far. Pass the whole thing on every render. |
 | `lang` | `string` | Language name or alias. Optional; unknown languages show plain text. |
+| `lineNumbers` | `boolean` | Number the lines. |
+| `highlightLines` | `string \| number \| number[]` | Lines to highlight: `"3"`, `"1,4-6"`, `5` or `[1, 4]`. |
+| `copyButton` | `boolean` | Show a Copy button. It copies the whole code, never the line numbers. |
 | any other | | Passed to the `<pre>`, for example `className` or `style`. |
+
+```tsx
+<CodeLight code={code} lang="py" lineNumbers highlightLines="3-5" copyButton />
+```
 
 It renders `<pre data-lang="…"><code class="cl">…</code></pre>`.
 

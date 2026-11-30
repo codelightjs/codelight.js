@@ -36,6 +36,9 @@ registerLanguage("lua", lua, ["luau"]);
 | `identifier` | `RegExp` | What a word looks like. Default: letters, digits, `_` and `$`. |
 | `classNames` | `boolean` | Colour `Capitalised` words as types. |
 | `calls` | `boolean` | Colour a word followed by `(` as a function. Default `true`. |
+| `numbers` | `boolean` | Colour numbers. Default `true`; Markdown turns it off so digits in prose stay plain. |
+| `operators` | `boolean` | Colour operators like `=` and `&&`. Default `true`. |
+| `heredoc` | `boolean` | Recognise shell-style heredocs: `<<EOF`, `<<-EOF`, `<<'EOF'`. |
 
 ### StringDef
 
@@ -46,8 +49,14 @@ registerLanguage("lua", lua, ["luau"]);
 | `escape` | `true` | A backslash escapes the next character. |
 | `multiline` | `false` | The string can continue onto the next lines. |
 | `type` | `"string"` | The token type, for example `"property"` for quoted identifiers. |
+| `interpolate` | | Code inside the string, as `[open, close]`: `["${", "}"]` for template literals, `["{", "}"]` for f-strings (`{{` stays literal), `["\\(", ")"]` for Swift. The code inside is highlighted with the same language, and nested brackets are tracked. |
 
 Longer delimiters are tried first, so `"""` wins over `"`.
+
+```js
+// A template string with ${…} highlighted as code:
+strings: [{ open: "`", multiline: true, interpolate: ["${", "}"] }]
+```
 
 ### Rules
 

@@ -1,4 +1,5 @@
 import { plain } from "./engine.js";
+import { parseLines, wantsLines, wrapLine, type LineOptions } from "./lines.js";
 import { getLanguage } from "./registry.js";
 import type { Language, Line, State } from "./types.js";
 
@@ -29,9 +30,15 @@ export function tokenize(code: string, lang?: string | Language): Line[] {
   });
 }
 
-/** Highlighted HTML for finished code, to put inside `<pre><code class="cl">`. */
-export function highlight(code: string, lang?: string | Language): string {
-  return tokenize(code, lang).map(renderLine).join("\n");
+/**
+ * Highlighted HTML for finished code, to put inside `<pre><code class="cl">`. With `lineNumbers` or
+ * `highlightLines`, each line is wrapped in `<span class="cl-line" data-line="n">`.
+ */
+export function highlight(code: string, lang?: string | Language, options?: LineOptions): string {
+  const lines = tokenize(code, lang).map(renderLine);
+  if (!wantsLines(options)) return lines.join("\n");
+  const marked = parseLines(options!.highlightLines);
+  return lines.map((html, i) => wrapLine(html, i + 1, !!options!.lineNumbers, marked)).join("\n");
 }
 
 export interface StreamUpdate {

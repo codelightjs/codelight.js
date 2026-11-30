@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>codelight.js</title>
-<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 19 languages, 8.4 KB.">
+<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 27 languages, 12 KB.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311141a'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7aa8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffb86b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/default.min.css">
 <style>
@@ -74,6 +74,9 @@ h2{font-size:22px;margin:0 0 12px}
 .example pre{margin:0;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .example pre code.cl{padding:14px 16px;min-height:330px}
 .example textarea{display:none}
+.options{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.options label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.options input{accent-color:var(--accent);width:16px;height:16px}
 footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center}
 @media (max-width:720px){
   .grid{grid-template-columns:minmax(0,1fr)}
@@ -170,8 +173,13 @@ for (const part of splitFences(replySoFar)) {
 
   <section>
     <h2>Languages</h2>
-    <p class="section-lead">19 languages, all in the one 8 KB file. Pick one to see it highlighted.</p>
+    <p class="section-lead">27 languages, all in one 12 KB file. Pick one to see it highlighted.</p>
     <div class="langs" id="langs" role="toolbar" aria-label="Languages"></div>
+    <div class="options" role="group" aria-label="Options">
+      <label><input type="checkbox" id="opt-numbers" checked> Line numbers</label>
+      <label><input type="checkbox" id="opt-mark"> Highlight lines 3–4</label>
+      <label><input type="checkbox" id="opt-copy" checked> Copy button</label>
+    </div>
     <div class="example">
       <div class="block-head"><span id="ex-name"></span><span id="ex-aliases"></span></div>
       <pre><code id="ex-code"></code></pre>
@@ -448,6 +456,119 @@ jobs:
 -  debug: true,
 +  debug: false,
  };</textarea>
+<textarea data-lang="kotlin">@Serializable
+data class User(val name: String, val age: Int = 0)
+
+// Groups users by the first letter of their name
+fun groupUsers(users: List<User>): Map<Char, List<User>> =
+    users.groupBy { it.name.first().uppercaseChar() }
+
+fun main() {
+    val users = listOf(User("Asha", 31), User("Arjun"), User("Meera", 27))
+    for ((letter, group) in groupUsers(users)) {
+        println("$letter: ${group.joinToString { it.name }}")
+    }
+}</textarea>
+<textarea data-lang="swift">import SwiftUI
+
+struct CounterView: View {
+    @State private var count = 0
+    let title: String
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("\(title): \(count)")
+                .font(.title)
+            Button("Add one") { count += 1 }
+        }
+        .padding()
+    }
+}</textarea>
+<textarea data-lang="dockerfile"># Build stage
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Run stage
+FROM node:24-alpine
+ENV NODE_ENV=production PORT=8080
+COPY --from=build /app/dist ./dist
+EXPOSE 8080
+CMD ["node", "dist/server.js"]</textarea>
+<textarea data-lang="toml"># Project settings
+[project]
+name = "invoice-tools"
+version = "1.4.0"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27", "pydantic>=2"]
+
+[tool.ruff]
+line-length = 100
+exclude = ['migrations']
+
+[tool.pytest.ini_options]
+addopts = "-q"
+released = 2026-11-30</textarea>
+<textarea data-lang="markdown"># Release notes
+
+**codelight.js 1.3** adds line numbers and a *copy button*.
+
+## Upgrade
+
+1. Run `npm i codelight.js@latest`
+2. Read the [changelog](https://github.com/codelightjs/codelight.js)
+
+> Nothing breaks: every new option is off by default.
+
+- 8 new languages
+- Faster streaming</textarea>
+<textarea data-lang="graphql"># A user and their latest posts
+query UserWithPosts($id: ID!, $first: Int = 5) {
+  user(id: $id) {
+    name
+    avatarUrl(size: 64)
+    posts(first: $first, orderBy: NEWEST) @include(if: true) {
+      ...PostSummary
+    }
+  }
+}
+
+fragment PostSummary on Post {
+  id
+  title
+}</textarea>
+<textarea data-lang="powershell"><# Archives log files older than a week #>
+param([string]$Path = "C:\logs", [int]$Days = 7)
+
+$cutoff = (Get-Date).AddDays(-$Days)
+$old = Get-ChildItem -Path $Path -Filter *.log |
+    Where-Object { $_.LastWriteTime -lt $cutoff }
+
+foreach ($file in $old) {
+    Compress-Archive -Path $file.FullName -DestinationPath "$Path\archive.zip" -Update
+}
+Write-Host "Archived $($old.Count) files" # done</textarea>
+<textarea data-lang="hcl"># A static website bucket
+resource "aws_s3_bucket" "site" {
+  bucket = "${var.project}-site"
+
+  tags = {
+    Project = var.project
+  }
+}
+
+variable "project" {
+  type        = string
+  description = "Used in resource names"
+  default     = "codelight"
+}
+
+output "bucket_name" {
+  value = aws_s3_bucket.site.bucket
+}</textarea>
     </div>
   </section>
 
@@ -626,20 +747,30 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     ruby: ["Ruby", "rb"], php: ["PHP", ""], go: ["Go", "golang"], rust: ["Rust", "rs"], java: ["Java", ""],
     c: ["C", "h"], cpp: ["C++", "c++, cc, hpp"], csharp: ["C#", "cs, c#"], sql: ["SQL", "postgres, mysql, sqlite"],
     css: ["CSS", "scss, less"], yaml: ["YAML", "yml"], xml: ["HTML / XML", "html, svg, vue"], diff: ["Diff", "patch"],
+    kotlin: ["Kotlin", "kt, kts"], swift: ["Swift", ""], dockerfile: ["Dockerfile", "docker"], toml: ["TOML", ""],
+    markdown: ["Markdown", "md, mdx"], graphql: ["GraphQL", "gql"], powershell: ["PowerShell", "ps1, pwsh"], hcl: ["Terraform", "tf, hcl"],
   };
   const samples = {};
   for (const t of document.querySelectorAll(".example textarea")) samples[t.dataset.lang] = t.value;
   const langs = listLanguages().filter((l) => samples[l]);
-  const showLanguage = (lang) => {
+  let current = "python";
+  const showLanguage = (lang = current) => {
+    current = lang;
     const code = $("ex-code");
     code.textContent = samples[lang];
-    codelight.highlightElement(code, lang);
+    code.parentElement.querySelector(".cl-copy")?.remove();
+    codelight.highlightElement(code, lang, {
+      lineNumbers: $("opt-numbers").checked,
+      highlightLines: $("opt-mark").checked ? "3-4" : undefined,
+      copyButton: $("opt-copy").checked,
+    });
     $("ex-name").textContent = NAMES[lang]?.[0] ?? lang;
     $("ex-aliases").textContent = NAMES[lang]?.[1] ? `lang="${lang}" · also ${NAMES[lang][1]}` : `lang="${lang}"`;
     for (const b of $("langs").children) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
   };
   $("langs").innerHTML = langs.map((l) => `<button type="button" data-lang="${l}" aria-pressed="false">${NAMES[l]?.[0] ?? l}</button>`).join("");
   $("langs").onclick = (e) => { const b = e.target.closest("button"); if (b) showLanguage(b.dataset.lang); };
+  for (const id of ["opt-numbers", "opt-mark", "opt-copy"]) $(id).onchange = () => showLanguage();
   showLanguage("python");
 
   /* ── A tiny Markdown renderer for the text between code blocks ── */

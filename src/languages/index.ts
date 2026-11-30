@@ -6,15 +6,23 @@ import cpp from "./cpp.js";
 import csharp from "./csharp.js";
 import css from "./css.js";
 import diff from "./diff.js";
+import dockerfile from "./dockerfile.js";
 import go from "./go.js";
+import graphql from "./graphql.js";
+import hcl from "./hcl.js";
 import java from "./java.js";
 import javascript from "./javascript.js";
 import json from "./json.js";
+import kotlin from "./kotlin.js";
+import markdown from "./markdown.js";
 import php from "./php.js";
+import powershell from "./powershell.js";
 import python from "./python.js";
 import ruby from "./ruby.js";
 import rust from "./rust.js";
 import sql from "./sql.js";
+import swift from "./swift.js";
+import toml from "./toml.js";
 import typescript, { tsx } from "./typescript.js";
 import xml from "./xml.js";
 import yaml from "./yaml.js";
@@ -39,5 +47,13 @@ export const LANGUAGES = {
   yaml,
   xml,
   diff,
+  kotlin,
+  swift,
+  dockerfile,
+  toml,
+  markdown,
+  graphql,
+  powershell,
+  hcl,
   plaintext: plain,
 };

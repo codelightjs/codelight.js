@@ -1,11 +1,12 @@
+import { lineClass, parseLines, type LineOptions } from "./lines.js";
 import { createStream, renderLine, type Stream } from "./stream.js";
 
 export interface CodeView {
-  /** Appends text. Finished lines are added once; only the last line is redrawn. */
+  /** Appends text. Finished lines are added once; only the last line is updated. */
   write(chunk: string): void;
   /**
    * Shows `text`. If it starts with what's already shown, only the new part is written,
-   * so you can pass the whole reply on every update, as React and most chat state do.
+   * so you can pass the whole text on every update, as React and most app state do.
    */
   set(text: string): void;
   /** Clears the code, optionally switching language. */
@@ -14,25 +15,33 @@ export interface CodeView {
   readonly lang: string | undefined;
 }
 
+export interface MountOptions extends LineOptions {
+  lang?: string;
+}
+
 /**
- * Streams highlighted code into an element, usually a `<code>` inside a `<pre>`.
- * Lines that are finished are never touched again, so there's no flicker, text selection
- * keeps working while the reply streams in, and the cost doesn't grow with the length of the code.
+ * Shows highlighted code in an element (usually a `<code>` inside a `<pre>`) and keeps it up to date
+ * as text arrives. Finished lines are never touched again, so there's no flicker, text selection keeps
+ * working while it changes, and the cost doesn't grow with the length of the code.
  */
-export function mount(target: Element, options: { lang?: string } = {}): CodeView {
+export function mount(target: Element, options: MountOptions = {}): CodeView {
   const doc = target.ownerDocument;
+  const numbers = !!options.lineNumbers;
+  const marked = parseLines(options.highlightLines);
   let lang = options.lang;
   let stream: Stream;
   let tail: HTMLElement;
+  let done = 0; // finished lines shown so far
 
-  const lineElement = () => {
-    const el = doc.createElement("span");
-    el.className = "cl-line";
-    return el;
+  const number = (el: HTMLElement, n: number) => {
+    el.className = lineClass(n, numbers, marked);
+    if (numbers || marked.size) el.setAttribute("data-line", String(n));
   };
   const start = () => {
     stream = createStream(lang);
-    tail = lineElement();
+    done = 0;
+    tail = doc.createElement("span");
+    number(tail, 1);
     target.replaceChildren(tail);
   };
 
@@ -50,13 +59,15 @@ export function mount(target: Element, options: { lang?: string } = {}): CodeVie
       if (!chunk) return;
       const { lines, tail: last } = stream.push(chunk);
       if (lines.length) {
-        const done = doc.createDocumentFragment();
+        const finished = doc.createDocumentFragment();
         for (const line of lines) {
-          const el = lineElement();
+          const el = doc.createElement("span");
+          number(el, ++done);
           el.innerHTML = renderLine(line);
-          done.append(el, "\n");
+          finished.append(el, "\n");
         }
-        target.insertBefore(done, tail);
+        target.insertBefore(finished, tail);
+        number(tail, done + 1);
       }
       tail.innerHTML = renderLine(last);
     },

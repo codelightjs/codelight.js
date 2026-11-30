@@ -15,4 +15,5 @@ export default defineLanguage({
   ],
   identifier: /[A-Za-z_][\w-]*/,
   calls: false,
+  heredoc: true,
 });

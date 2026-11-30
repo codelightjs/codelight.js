@@ -3,12 +3,13 @@
   Light or dark to match the system. To force one, put a cl-light or cl-dark class
   (or light / dark, or data-theme="light" / "dark") on the code or any parent.
 */
-.cl {
+.cl, .cl-copy {
   --cl-fg: #1e2430;
   --cl-bg: #f7f7f9;
   --cl-keyword: #b4235a;
   --cl-string: #1d6b45;
-  --cl-comment: #6b7280;
+  --cl-regex: #0b6477;
+  --cl-comment: #656c79;
   --cl-number: #a35200;
   --cl-function: #3a52c4;
   --cl-type: #8a3ab9;
@@ -24,15 +25,21 @@
   --cl-inserted-bg: #dcfce7;
   --cl-deleted: #9f1239;
   --cl-deleted-bg: #ffe4e6;
+  --cl-line-number: #656c79;
+  --cl-mark-bg: #fdf6e1;
+  --cl-border: #d5d9e0;
+}
+.cl {
   color: var(--cl-fg);
   background: var(--cl-bg);
 }
 @media (prefers-color-scheme: dark) {
-  .cl {
+  .cl, .cl-copy {
     --cl-fg: #e4e7ee;
     --cl-bg: #11141a;
     --cl-keyword: #ff7aa8;
     --cl-string: #8fdba8;
+    --cl-regex: #67e3f2;
     --cl-comment: #8a93a3;
     --cl-number: #ffb86b;
     --cl-function: #8fb4ff;
@@ -49,13 +56,17 @@
     --cl-inserted-bg: #0f3a24;
     --cl-deleted: #fecdd3;
     --cl-deleted-bg: #4c1020;
+    --cl-line-number: #8a93a3;
+    --cl-mark-bg: #262116;
+    --cl-border: #2e3440;
   }
 }
-.cl-dark .cl, .cl.cl-dark, .dark .cl, [data-theme="dark"] .cl {
+.cl-dark .cl, .cl.cl-dark, .dark .cl, [data-theme="dark"] .cl, .cl-dark .cl-copy, .dark .cl-copy, [data-theme="dark"] .cl-copy {
   --cl-fg: #e4e7ee;
   --cl-bg: #11141a;
   --cl-keyword: #ff7aa8;
   --cl-string: #8fdba8;
+  --cl-regex: #67e3f2;
   --cl-comment: #8a93a3;
   --cl-number: #ffb86b;
   --cl-function: #8fb4ff;
@@ -72,13 +83,17 @@
   --cl-inserted-bg: #0f3a24;
   --cl-deleted: #fecdd3;
   --cl-deleted-bg: #4c1020;
+  --cl-line-number: #8a93a3;
+  --cl-mark-bg: #262116;
+  --cl-border: #2e3440;
 }
-.cl-light .cl, .cl.cl-light, .light .cl, [data-theme="light"] .cl {
+.cl-light .cl, .cl.cl-light, .light .cl, [data-theme="light"] .cl, .cl-light .cl-copy, .light .cl-copy, [data-theme="light"] .cl-copy {
   --cl-fg: #1e2430;
   --cl-bg: #f7f7f9;
   --cl-keyword: #b4235a;
   --cl-string: #1d6b45;
-  --cl-comment: #6b7280;
+  --cl-regex: #0b6477;
+  --cl-comment: #656c79;
   --cl-number: #a35200;
   --cl-function: #3a52c4;
   --cl-type: #8a3ab9;
@@ -94,6 +109,9 @@
   --cl-inserted-bg: #dcfce7;
   --cl-deleted: #9f1239;
   --cl-deleted-bg: #ffe4e6;
+  --cl-line-number: #656c79;
+  --cl-mark-bg: #fdf6e1;
+  --cl-border: #d5d9e0;
 }
 pre > code.cl {
   display: block;
@@ -102,6 +120,7 @@ pre > code.cl {
 }
 .cl-keyword { color: var(--cl-keyword); }
 .cl-string { color: var(--cl-string); }
+.cl-regex { color: var(--cl-regex); }
 .cl-comment { color: var(--cl-comment); }
 .cl-number { color: var(--cl-number); }
 .cl-function { color: var(--cl-function); }
@@ -117,3 +136,40 @@ pre > code.cl {
 .cl-comment { font-style: italic; }
 .cl-inserted { color: var(--cl-inserted); background: var(--cl-inserted-bg); }
 .cl-deleted { color: var(--cl-deleted); background: var(--cl-deleted-bg); }
+
+/* Line numbers: from data-line, so they're never copied with the code. */
+.cl-ln::before {
+  content: attr(data-line);
+  display: inline-block;
+  min-width: var(--cl-gutter, 2.5ch);
+  margin-right: 1.25em;
+  text-align: right;
+  color: var(--cl-line-number);
+  font-style: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Highlighted lines fill the width of the block. */
+.cl-mark {
+  display: inline-block;
+  min-width: 100%;
+  min-height: 1lh;
+  background: var(--cl-mark-bg);
+}
+
+/* Copy button */
+.cl-has-copy { position: relative; }
+.cl-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.65rem;
+  font: 500 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cl-fg);
+  background: var(--cl-bg);
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.cl-copy:hover, .cl-copy:focus-visible { opacity: 1; }

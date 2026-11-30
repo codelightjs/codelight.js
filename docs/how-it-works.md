@@ -12,7 +12,7 @@ codelight.js tokenizes code one line at a time. Each language is a function:
 tokenizeLine(line: string, state: State) → { tokens, state }
 ```
 
-The state is what the language needs to remember at the end of a line, such as "inside a block comment" or "inside a template string". It's `null` most of the time.
+The state is what the language needs to remember at the end of a line, such as "inside a block comment" or "inside a template string". It's `null` most of the time. For languages built with `defineLanguage`, it's a small stack, so code inside a string inside code works across lines: in `` `Total: ${items.map((i) => `<${i}>`)}` ``, the outer string, the code inside `${…}`, and the inner string are each tracked.
 
 Two rules make streaming cheap:
 
@@ -41,6 +41,6 @@ On the next chunk, only the tail and any newly finished lines are tokenized. Lin
 
 ## Accuracy
 
-The languages are rule-based: keyword lists, comment and string delimiters, and a few patterns per language. That's fast and small, and accurate for the code chat assistants usually write. It isn't a full parser, so unusual syntax (for example regex literals in JavaScript, or heredocs in Bash) can be coloured less precisely than in a grammar-based highlighter.
+The languages are rule-based: keyword lists, comment and string delimiters, and a few patterns per language. That's fast and small, and accurate for everyday code, including the trickier cases: regex literals in JavaScript, code inside template strings and f-strings, and heredocs in Bash. It isn't a full parser, so unusual syntax (for example Ruby's `%w[]` literals, or a regex right after a `}`) can be coloured less precisely than in a grammar-based highlighter.
 
 The tests check that streaming any sample in any chunk sizes, down to one character at a time, gives exactly the same tokens as highlighting it at once, and that every character of the input appears in the output in order.

@@ -1,10 +1,11 @@
 /*! codelight.js theme: light */
-.cl {
+.cl, .cl-copy {
   --cl-fg: #1e2430;
   --cl-bg: #f7f7f9;
   --cl-keyword: #b4235a;
   --cl-string: #1d6b45;
-  --cl-comment: #6b7280;
+  --cl-regex: #0b6477;
+  --cl-comment: #656c79;
   --cl-number: #a35200;
   --cl-function: #3a52c4;
   --cl-type: #8a3ab9;
@@ -20,6 +21,11 @@
   --cl-inserted-bg: #dcfce7;
   --cl-deleted: #9f1239;
   --cl-deleted-bg: #ffe4e6;
+  --cl-line-number: #656c79;
+  --cl-mark-bg: #fdf6e1;
+  --cl-border: #d5d9e0;
+}
+.cl {
   color: var(--cl-fg);
   background: var(--cl-bg);
 }
@@ -30,6 +36,7 @@ pre > code.cl {
 }
 .cl-keyword { color: var(--cl-keyword); }
 .cl-string { color: var(--cl-string); }
+.cl-regex { color: var(--cl-regex); }
 .cl-comment { color: var(--cl-comment); }
 .cl-number { color: var(--cl-number); }
 .cl-function { color: var(--cl-function); }
@@ -45,3 +52,40 @@ pre > code.cl {
 .cl-comment { font-style: italic; }
 .cl-inserted { color: var(--cl-inserted); background: var(--cl-inserted-bg); }
 .cl-deleted { color: var(--cl-deleted); background: var(--cl-deleted-bg); }
+
+/* Line numbers: from data-line, so they're never copied with the code. */
+.cl-ln::before {
+  content: attr(data-line);
+  display: inline-block;
+  min-width: var(--cl-gutter, 2.5ch);
+  margin-right: 1.25em;
+  text-align: right;
+  color: var(--cl-line-number);
+  font-style: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Highlighted lines fill the width of the block. */
+.cl-mark {
+  display: inline-block;
+  min-width: 100%;
+  min-height: 1lh;
+  background: var(--cl-mark-bg);
+}
+
+/* Copy button */
+.cl-has-copy { position: relative; }
+.cl-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.65rem;
+  font: 500 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cl-fg);
+  background: var(--cl-bg);
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.cl-copy:hover, .cl-copy:focus-visible { opacity: 1; }

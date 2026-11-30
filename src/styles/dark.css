@@ -1,9 +1,10 @@
 /*! codelight.js theme: dark */
-.cl {
+.cl, .cl-copy {
   --cl-fg: #e4e7ee;
   --cl-bg: #11141a;
   --cl-keyword: #ff7aa8;
   --cl-string: #8fdba8;
+  --cl-regex: #67e3f2;
   --cl-comment: #8a93a3;
   --cl-number: #ffb86b;
   --cl-function: #8fb4ff;
@@ -20,6 +21,11 @@
   --cl-inserted-bg: #0f3a24;
   --cl-deleted: #fecdd3;
   --cl-deleted-bg: #4c1020;
+  --cl-line-number: #8a93a3;
+  --cl-mark-bg: #262116;
+  --cl-border: #2e3440;
+}
+.cl {
   color: var(--cl-fg);
   background: var(--cl-bg);
 }
@@ -30,6 +36,7 @@ pre > code.cl {
 }
 .cl-keyword { color: var(--cl-keyword); }
 .cl-string { color: var(--cl-string); }
+.cl-regex { color: var(--cl-regex); }
 .cl-comment { color: var(--cl-comment); }
 .cl-number { color: var(--cl-number); }
 .cl-function { color: var(--cl-function); }
@@ -45,3 +52,40 @@ pre > code.cl {
 .cl-comment { font-style: italic; }
 .cl-inserted { color: var(--cl-inserted); background: var(--cl-inserted-bg); }
 .cl-deleted { color: var(--cl-deleted); background: var(--cl-deleted-bg); }
+
+/* Line numbers: from data-line, so they're never copied with the code. */
+.cl-ln::before {
+  content: attr(data-line);
+  display: inline-block;
+  min-width: var(--cl-gutter, 2.5ch);
+  margin-right: 1.25em;
+  text-align: right;
+  color: var(--cl-line-number);
+  font-style: normal;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Highlighted lines fill the width of the block. */
+.cl-mark {
+  display: inline-block;
+  min-width: 100%;
+  min-height: 1lh;
+  background: var(--cl-mark-bg);
+}
+
+/* Copy button */
+.cl-has-copy { position: relative; }
+.cl-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.65rem;
+  font: 500 12px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--cl-fg);
+  background: var(--cl-bg);
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.cl-copy:hover, .cl-copy:focus-visible { opacity: 1; }
