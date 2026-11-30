@@ -32,6 +32,20 @@ Very fast and lightweight. Only the line being written gets updated, so it stays
 - **Line numbers, highlighted lines and a copy button,** built in. Copying never includes the line numbers.
 - **Light and dark themes.** Every colour is a CSS variable, and every colour meets WCAG AA contrast.
 
+## How fast?
+
+A real 282-line TypeScript file arriving 4 characters at a time (2,538 updates), in Edge on a 2020 laptop. After each update the page is updated and laid out.
+
+| | Whole file, as it arrives | Per update, late in the file | Finished file, once | Size, gzipped |
+|---|---|---|---|---|
+| **codelight.js** | **7.6 s** | **6.0 ms** | **21 ms** | 11.8 KB, 27 languages |
+| highlight.js | 33.9 s | 24 ms | 23 ms | 11.1 KB, 1 language |
+| Prism | 35.3 s | 30 ms | 23 ms | 7.7 KB, 1 language |
+| Shiki | 218 s | 190 ms | 175 ms | 71.6 KB, 1 language |
+| Shiki + `@shikijs/stream` | 9.0 s | 7.0 ms | 174 ms | 72.2 KB, 1 language |
+
+About 4.5× faster than highlight.js and Prism on code that's arriving, and about as fast on finished code. Shiki's streaming package comes close on live code, at six times the size. Method, raw numbers and how to run it yourself: [docs/benchmark.md](https://github.com/codelightjs/codelight.js/blob/main/docs/benchmark.md).
+
 ## Quick start
 
 ### On a web page

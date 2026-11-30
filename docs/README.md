@@ -14,6 +14,7 @@ codelight.js highlights code as it streams in, like an AI chat reply, and also c
 
 - [API](api.md): every function and type.
 - [How it works](how-it-works.md): the line-by-line tokenizer and why streaming stays cheap.
+- [Benchmark](benchmark.md): codelight.js against highlight.js, Prism and Shiki, with the method and raw numbers.
 - [Supported languages](../SUPPORTED_LANGUAGES.md): names and aliases.
 - [CDN files](../README.CDN.md): browser files and URLs.
 

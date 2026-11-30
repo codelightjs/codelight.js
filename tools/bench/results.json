@@ -1,0 +1,71 @@
+{
+  "machine": "Intel(R) Core(TM) i3-10110U CPU @ 2.10GHz, 8 GB RAM, Edg/158.0.4370.45 (headless), 2026-11-30",
+  "versions": "codelight.js 1.3.0, highlight.js 11.12.0, Prism 1.30.0, Shiki 4.6.0 with its JavaScript regex engine, @shikijs/stream 4.6.0",
+  "input": "src/lib/engine.ts",
+  "chars": 10151,
+  "lines": 282,
+  "chunk": 4,
+  "runs": 3,
+  "results": [
+    {
+      "name": "codelight.js",
+      "updates": 2538,
+      "total": 7644.199999988079,
+      "lastTenth": 5.998031496062992,
+      "slowest": 32,
+      "once": 21.30000001192093,
+      "correct": true,
+      "size": 12129
+    },
+    {
+      "name": "codelight.js, re-highlighting everything",
+      "updates": 2538,
+      "total": 31236.09999999404,
+      "lastTenth": 24.864173228346456,
+      "slowest": 108.7000000178814,
+      "once": 21.80000001192093,
+      "correct": true,
+      "size": null
+    },
+    {
+      "name": "highlight.js",
+      "updates": 2538,
+      "total": 33931.70000001788,
+      "lastTenth": 24.345275590504247,
+      "slowest": 134.09999999403954,
+      "once": 23.099999994039536,
+      "correct": true,
+      "size": 11354
+    },
+    {
+      "name": "Prism",
+      "updates": 2538,
+      "total": 35320,
+      "lastTenth": 29.612598425290717,
+      "slowest": 98.5,
+      "once": 23.400000005960464,
+      "correct": true,
+      "size": 7882
+    },
+    {
+      "name": "Shiki",
+      "updates": 2538,
+      "total": 218028.69999998808,
+      "lastTenth": 190.00393700787401,
+      "slowest": 585,
+      "once": 174.59999999403954,
+      "correct": true,
+      "size": 73347
+    },
+    {
+      "name": "Shiki + @shikijs/stream",
+      "updates": 2538,
+      "total": 8981.90000000596,
+      "lastTenth": 6.993307086543774,
+      "slowest": 70.90000000596046,
+      "once": 173.59999999403954,
+      "correct": true,
+      "size": 73924
+    }
+  ]
+}

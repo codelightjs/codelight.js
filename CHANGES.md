@@ -1,5 +1,11 @@
 # Changes
 
+## 1.3.1
+
+- Benchmark against highlight.js, Prism and Shiki: docs/benchmark.md, and npm run bench to run it yourself.
+- CDN links use @1, so they always load the latest 1.x release.
+- Demo: side by side with highlight.js.
+
 ## 1.3.0
 
 - **8 new languages:** Kotlin, Swift, Dockerfile, TOML, Markdown, GraphQL, PowerShell and Terraform/HCL. 27 in all.
