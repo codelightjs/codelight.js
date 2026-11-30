@@ -38,6 +38,29 @@ h1 span{color:var(--accent);white-space:nowrap}
 .lead{font-size:18px;color:var(--muted);max-width:680px;margin:0}
 .hero .lead{margin:0 auto;text-wrap:balance}
 .hero h1{text-wrap:balance}
+.hero{padding:36px 0 8px}
+.news{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:4px 12px 4px 4px;border:1px solid var(--border);border-radius:999px;font-size:13.5px;color:var(--muted);text-decoration:none;background:var(--surface)}
+.news:hover{border-color:var(--muted);color:var(--text)}
+.news b{background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.news-short{display:none}
+@media (max-width:560px){.news-long{display:none}.news-short{display:inline}}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:24px 0 0}
+.cta .btn{padding:9px 16px;font-size:15px}
+.install{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:8px;background:var(--surface);overflow:hidden}
+.install code{font:14px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:11px 14px}
+.install code::before{content:"$ ";color:var(--muted)}
+.install button{font:inherit;font-size:13px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--text);padding:11px 13px;cursor:pointer;min-width:74px}
+.install button:hover{background:var(--bg)}
+.facts{list-style:none;padding:0;margin:28px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--border);gap:1px}
+.facts li{background:var(--surface)}
+.facts a{display:block;padding:14px 12px;text-decoration:none;color:var(--text);height:100%}
+.facts a:hover{background:var(--bg)}
+.facts b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums}
+.facts span{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:18px 0 0}
+.badges a{display:inline-flex;line-height:0}
+.badges img{height:20px;width:auto}
+@media (max-width:720px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.news{font-size:12.5px}}
 .chat{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;margin-top:26px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
 .bar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
@@ -132,11 +155,34 @@ footer{color:var(--muted);font-size:13.5px;padding:40px 0 30px;text-align:center
   </header>
 
   <div class="hero">
+    <a class="news" href="https://github.com/codelightjs/codelight.js/blob/main/CHANGES.md"><b>New in 1.4</b> <span class="news-long">50 languages, terminal sessions, HTTP and Mermaid</span><span class="news-short">50 languages and more</span> <span aria-hidden="true">→</span></a>
     <h1>Syntax highlighting that keeps up with <span>live code</span>.</h1>
     <p class="lead">Very fast and lightweight. Each line is highlighted once, and only the line being written gets updated, so it stays fast even when the code is long. No flicker, no dependencies.</p>
+
+    <div class="cta">
+      <div class="install"><code>npm i codelight.js</code><button type="button" id="copy-install" aria-label="Copy the install command">Copy</button></div>
+      <a class="btn primary" href="#try">See it stream ↓</a>
+      <a class="btn" href="https://github.com/codelightjs/codelight.js/blob/main/docs/README.md">Docs</a>
+    </div>
+
+    <ul class="facts">
+      <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/benchmark.md"><b>4.4×</b><span>faster than highlight.js on live code</span></a></li>
+      <li><a href="https://github.com/codelightjs/codelight.js/blob/main/SUPPORTED_LANGUAGES.md"><b>50</b><span>languages, all in one file</span></a></li>
+      <li><a href="https://www.npmjs.com/package/codelight.js?activeTab=code"><b>16 KB</b><span>gzipped, with zero dependencies</span></a></li>
+      <li><a href="https://github.com/codelightjs/codelight.js/blob/main/docs/themes.md"><b>AA</b><span>contrast in light and dark themes</span></a></li>
+    </ul>
+
+    <div class="badges" aria-label="Project status">
+      <a href="https://www.npmjs.com/package/codelight.js"><img src="https://img.shields.io/npm/v/codelight.js?label=npm&amp;color=cb3837" alt="npm version" height="20"></a>
+      <a href="https://github.com/codelightjs/codelight.js/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/codelightjs/codelight.js/ci.yml?branch=main&amp;label=tests" alt="Tests" height="20"></a>
+      <a href="https://www.npmjs.com/package/codelight.js#provenance"><img src="https://img.shields.io/badge/npm%20provenance-signed-2ea44f" alt="npm provenance: signed" height="20"></a>
+      <a href="https://www.npmjs.com/package/codelight.js?activeTab=dependencies"><img src="https://img.shields.io/badge/dependencies-0-2ea44f" alt="Zero dependencies" height="20"></a>
+      <a href="https://www.npmjs.com/package/codelight.js"><img src="https://img.shields.io/npm/types/codelight.js" alt="TypeScript types included" height="20"></a>
+      <a href="https://github.com/codelightjs/codelight.js/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/codelight.js" alt="MIT licence" height="20"></a>
+    </div>
   </div>
 
-  <div class="chat">
+  <div class="chat" id="try">
     <div class="bar">
       <label>Reply
         <select id="reply">
@@ -1284,6 +1330,18 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     applyTheme();
   };
   applyTheme();
+
+  /* ── Copy the install command ── */
+  $("copy-install").onclick = async (e) => {
+    const button = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText("npm i codelight.js");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Select it";
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  };
 
   /* ── Static snippets and the language list, highlighted by codelight itself ── */
   codelight.highlightAll($("use"));
