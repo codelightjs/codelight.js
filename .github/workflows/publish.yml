@@ -51,6 +51,25 @@ jobs:
         if: failure()
         run: grep -iE "oidc|E40[0-9]|ENEEDAUTH" publish.log | sed 's/^/::warning::/' || true
 
+      # jsDelivr caches version ranges like @1.x for days. Once npm shows the new version, clear those
+      # caches so CDN links (and the CodePen example) get it straight away.
+      - name: Refresh the jsDelivr cache
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            [ "$(npm view codelight.js version 2>/dev/null)" = "$version" ] && break
+            sleep 10
+          done
+          major="${version%%.*}"
+          for range in "$major.x" "$major" latest ""; do
+            spec="codelight.js${range:+@$range}"
+            for file in "" build/codelight.min.js build/codelight.js build/styles/default.min.css build/styles/default.css build/styles/light.min.css build/styles/dark.min.css es/codelight.js; do
+              curl -fsS "https://purge.jsdelivr.net/npm/$spec${file:+/$file}" > /dev/null || echo "::warning::Couldn't purge $spec/$file"
+            done
+          done
+          served="$(curl -fsS "https://cdn.jsdelivr.net/npm/codelight.js@$major.x/build/codelight.min.js" | grep -o 'codelight\.js [0-9.]*' | head -1)"
+          echo "::notice::jsDelivr @$major.x now serves: $served"
+
       # A GitHub release for the tag, with this version's notes from CHANGES.md.
       - name: GitHub release
         env:
