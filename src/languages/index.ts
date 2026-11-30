@@ -26,6 +26,23 @@ import toml from "./toml.js";
 import typescript, { tsx } from "./typescript.js";
 import xml from "./xml.js";
 import yaml from "./yaml.js";
+import lua from "./lua.js";
+import dart from "./dart.js";
+import elixir from "./elixir.js";
+import r from "./r.js";
+import zig from "./zig.js";
+import scala from "./scala.js";
+import haskell from "./haskell.js";
+import julia from "./julia.js";
+import nginx from "./nginx.js";
+import makefile from "./makefile.js";
+import ini from "./ini.js";
+import protobuf from "./protobuf.js";
+import solidity from "./solidity.js";
+import groovy from "./groovy.js";
+import nix from "./nix.js";
+import cmake from "./cmake.js";
+import prisma from "./prisma.js";
 
 export const LANGUAGES = {
   javascript,
@@ -55,5 +72,22 @@ export const LANGUAGES = {
   graphql,
   powershell,
   hcl,
+  lua,
+  dart,
+  elixir,
+  r,
+  zig,
+  scala,
+  haskell,
+  julia,
+  nginx,
+  makefile,
+  ini,
+  protobuf,
+  solidity,
+  groovy,
+  nix,
+  cmake,
+  prisma,
   plaintext: plain,
 };

@@ -7,17 +7,19 @@ A language tokenizes one line at a time and passes a state to the next line. Mos
 ```js
 import { defineLanguage, registerLanguage } from "codelight.js";
 
-const lua = defineLanguage({
-  lineComment: ["--"],
-  blockComment: [["--[[", "]]"]],
-  strings: [{ open: '"' }, { open: "'" }, { open: "[[", close: "]]", multiline: true, escape: false }],
-  keywords: "and break do else elseif end for function goto if in local not or repeat return then until while",
-  constants: "true false nil",
-  builtins: "print pairs ipairs require",
+const gleam = defineLanguage({
+  lineComment: ["//"],
+  strings: [{ open: '"', multiline: true }],
+  keywords: "as assert case const fn if import let opaque panic pub todo type use",
+  constants: "True False Nil",
+  rules: [{ match: /@[a-z_]\w*/, type: "meta" }],
+  classNames: true,
 });
 
-registerLanguage("lua", lua, ["luau"]);
+registerLanguage("gleam", gleam);
 ```
+
+The built-in languages in [`src/languages/`](../src/languages/) are written the same way, so they're good examples to copy.
 
 ### Options
 

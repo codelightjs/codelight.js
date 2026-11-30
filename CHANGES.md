@@ -1,5 +1,12 @@
 # Changes
 
+## 1.4.0
+
+- **17 new languages, 44 in all:** Lua, Dart, Elixir, R, Zig, Scala, Haskell, Julia, nginx, Makefile, INI / .env / .properties, Protocol Buffers, Solidity, Groovy / Gradle, Nix, CMake and Prisma.
+- Code inside strings is highlighted in the new languages too: `${…}` in Dart, Scala, Groovy and Nix; `#{…}` in Elixir; `$(…)` in Julia.
+- nginx: `http` in a URL is no longer coloured as the `http` block.
+- Size: 14.7 KB gzipped with all 44 languages.
+
 ## 1.3.1
 
 - Benchmark against highlight.js, Prism and Shiki: docs/benchmark.md, and npm run bench to run it yourself.

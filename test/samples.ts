@@ -212,4 +212,242 @@ variable "project" {
   type    = string
   default = "codelight"
 }`,
+  lua: `--[[ Inventory helper
+     for the shop ]]
+local Inventory = {}
+
+function Inventory.add(items, name, qty)
+  items[name] = (items[name] or 0) + qty -- add to stock
+  return items
+end
+
+for name, qty in pairs(Inventory.add({}, "apple", 3)) do
+  print(name .. ": " .. tostring(qty), [[raw
+text]], nil)
+end`,
+  dart: `import 'package:flutter/material.dart';
+
+@immutable
+class Greeting extends StatelessWidget {
+  final String name;
+  const Greeting({super.key, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final count = name.length; // letters
+    return Text('Hello, \${name.toUpperCase()}! You have \${count} letters', style: null);
+  }
+}`,
+  elixir: `defmodule Shop.Cart do
+  @moduledoc "A shopping cart."
+  alias Shop.Item
+
+  def total(items) when is_list(items) do
+    items
+    |> Enum.map(fn %Item{price: p, qty: q} -> p * q end)
+    |> Enum.sum()
+  end
+
+  def describe(cart), do: "Cart with #{length(cart.items)} items, status: #{:open}"
+  defp valid?(%{status: :open}), do: true # only open carts
+end`,
+  r: `# Summarise sales by region
+library(dplyr)
+
+sales <- read.csv("sales.csv", stringsAsFactors = FALSE)
+summary <- sales |>
+  filter(!is.na(amount), amount > 0) %>%
+  group_by(region) %>%
+  summarise(total = sum(amount), n = n())
+
+if (nrow(summary) == 0L) stop("No sales found") else print(summary, digits = 2)
+plot_it <- function(df, title = NULL) TRUE`,
+  zig: `const std = @import("std");
+
+/// Adds up a slice of numbers.
+pub fn sum(values: []const i32) i64 {
+    var total: i64 = 0;
+    for (values) |v| total += v; // widen each value
+    return total;
+}
+
+test "sum" {
+    const msg =
+        \\\\multi-line
+        \\\\string
+    ;
+    try std.testing.expectEqual(@as(i64, 6), sum(&[_]i32{ 1, 2, 3 }));
+    _ = msg;
+}`,
+  scala: `package shop
+
+import scala.concurrent.Future
+
+/** A line in an order. */
+case class Item(name: String, price: BigDecimal, qty: Int = 1)
+
+object Orders {
+  @deprecated("use totalOf", "1.2")
+  def total(items: Seq[Item]): BigDecimal = items.map(i => i.price * i.qty).sum
+
+  def describe(items: List[Item]): String =
+    s"\${items.size} items, total \${total(items)}" // summary
+}`,
+  haskell: `module Cart (Item (..), total) where
+
+import qualified Data.Map as Map
+
+-- | One line in a cart.
+data Item = Item { name :: String, price :: Double, qty :: Int }
+  deriving (Show, Eq)
+
+total :: [Item] -> Double
+total items = sum [price i * fromIntegral (qty i) | i <- items]
+
+{- Nothing if the cart is empty -}
+safeHead :: [a] -> Maybe a
+safeHead [] = Nothing
+safeHead (x:_) = Just x`,
+  julia: `#= Statistics helpers
+   for the report =#
+using Statistics
+
+struct Summary
+    mean::Float64
+    count::Int
+end
+
+function summarise(xs::Vector{Float64})::Summary
+    isempty(xs) && return Summary(NaN, 0)
+    return Summary(mean(xs), length(xs))
+end
+
+@time s = summarise([1.0, 2.5, 4.0])
+println("Mean: $(round(s.mean, digits=2)) from $(s.count) values")`,
+  nginx: `# Reverse proxy for the app
+server {
+    listen 443 ssl;
+    server_name example.com;
+    gzip on;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+    }
+
+    location ~* \\.(css|js)$ {
+        expires 30d;
+    }
+}`,
+  makefile: `# Build and test
+CC := gcc
+CFLAGS ?= -O2 -Wall
+SRC = $(wildcard src/*.c)
+
+.PHONY: all clean
+
+all: app
+
+app: $(SRC)
+	$(CC) $(CFLAGS) -o $@ $^
+
+clean:
+	rm -rf app build # tidy up`,
+  ini: `; Database settings
+[database]
+host = localhost
+port = 5432
+name = "shop"
+ssl = true
+
+# Feature flags
+[features]
+new_checkout = off
+export API_URL=https://api.example.com/\${VERSION}`,
+  protobuf: `syntax = "proto3";
+
+package shop.v1;
+
+// One item in an order
+message Item {
+  string name = 1;
+  int32 quantity = 2;
+  repeated string tags = 3;
+  map<string, double> prices = 4;
+}
+
+service Orders {
+  rpc GetItem (GetItemRequest) returns (Item);
+}`,
+  solidity: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Tips {
+    mapping(address => uint256) public balances;
+    event Tipped(address indexed from, uint256 amount);
+
+    function tip() external payable {
+        require(msg.value > 0, "No tip");
+        balances[msg.sender] += msg.value;
+        emit Tipped(msg.sender, msg.value);
+    }
+}`,
+  groovy: `plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.0'
+}
+
+def appVersion = "1.4.\${System.getenv('BUILD_NUMBER') ?: 0}"
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2" // tests
+}
+
+tasks.register('hello') {
+    doLast { println "Version \${appVersion}" }
+}`,
+  nix: `# A development shell
+{ pkgs ? import <nixpkgs> { } }:
+
+let
+  version = "1.4.0";
+in
+pkgs.mkShell {
+  name = "shop-\${version}";
+  buildInputs = with pkgs; [ nodejs_22 pnpm ];
+  shellHook = ''
+    echo "Ready: \${version}"
+  '';
+  src = ./.;
+  enabled = true;
+}`,
+  cmake: `cmake_minimum_required(VERSION 3.20)
+project(Shop LANGUAGES CXX)
+
+# Build options
+option(SHOP_TESTS "Build the tests" ON)
+set(CMAKE_CXX_STANDARD 20)
+
+add_executable(shop src/main.cpp)
+target_link_libraries(shop PRIVATE fmt::fmt)
+
+if(SHOP_TESTS)
+  message(STATUS "Tests enabled for \${PROJECT_NAME}")
+endif()`,
+  prisma: `// Database schema
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  posts     Post[]
+  createdAt DateTime @default(now())
+
+  @@map("users")
+}`,
 };

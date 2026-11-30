@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>codelight.js</title>
-<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 27 languages, 12 KB.">
+<meta name="description" content="Syntax highlighting that keeps up with live code. Each line highlighted once, no flicker, no dependencies. 44 languages, 15 KB.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311141a'/%3E%3Cpath d='M9 11l-4 5 4 5M23 11l4 5-4 5' stroke='%23ff7aa8' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ffb86b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/default.min.css">
 <!-- highlight.js, only for the side-by-side comparison -->
@@ -340,7 +340,7 @@ for (const part of splitFences(replySoFar)) {
 
   <section>
     <h2>Languages</h2>
-    <p class="section-lead">27 languages, all in one 12 KB file. Pick one to see it highlighted.</p>
+    <p class="section-lead">44 languages, all in one 15 KB file. Pick one to see it highlighted.</p>
     <div class="langs" id="langs" role="toolbar" aria-label="Languages"></div>
     <div class="options" role="group" aria-label="Options">
       <label><input type="checkbox" id="opt-numbers" checked> Line numbers</label>
@@ -736,6 +736,285 @@ variable "project" {
 output "bucket_name" {
   value = aws_s3_bucket.site.bucket
 }</textarea>
+<textarea data-lang="lua">--[[ Inventory for a small shop ]]
+local Inventory = {}
+Inventory.__index = Inventory
+
+function Inventory.new()
+  return setmetatable({ items = {} }, Inventory)
+end
+
+function Inventory:add(name, qty)
+  self.items[name] = (self.items[name] or 0) + qty -- add to stock
+end
+
+local shop = Inventory.new()
+shop:add("apple", 3)
+for name, qty in pairs(shop.items) do
+  print(name .. ": " .. tostring(qty))
+end</textarea>
+<textarea data-lang="dart">import 'package:flutter/material.dart';
+
+class Counter extends StatefulWidget {
+  const Counter({super.key, required this.label});
+  final String label;
+
+  @override
+  State<Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<Counter> {
+  int _count = 0; // taps so far
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: () => setState(() => _count++),
+        child: Text('${widget.label}: $_count'),
+      );
+}</textarea>
+<textarea data-lang="elixir">defmodule Shop.Cart do
+  @moduledoc "A shopping cart."
+  alias Shop.Item
+
+  def total(items) when is_list(items) do
+    items
+    |> Enum.map(fn %Item{price: p, qty: q} -> p * q end)
+    |> Enum.sum()
+  end
+
+  def describe(cart), do: "Cart with #{length(cart.items)} items"
+
+  # Only open carts can change
+  defp editable?(%{status: :open}), do: true
+  defp editable?(_), do: false
+end</textarea>
+<textarea data-lang="r"># Monthly sales by region
+library(dplyr)
+
+sales <- read.csv("sales.csv", stringsAsFactors = FALSE)
+
+monthly <- sales |>
+  filter(!is.na(amount), amount > 0) %>%
+  mutate(month = format(as.Date(date), "%Y-%m")) %>%
+  group_by(region, month) %>%
+  summarise(total = sum(amount), .groups = "drop")
+
+top <- function(df, n = 3) head(df[order(-df$total), ], n)
+print(top(monthly))</textarea>
+<textarea data-lang="zig">const std = @import("std");
+
+/// Adds up a slice of numbers.
+pub fn sum(values: []const i32) i64 {
+    var total: i64 = 0;
+    for (values) |v| total += v; // widen each value
+    return total;
+}
+
+pub fn main() !void {
+    const stdout = std.io.getStdOut().writer();
+    try stdout.print("Sum: {d}\n", .{sum(&[_]i32{ 1, 2, 3 })});
+}
+
+test "sum" {
+    try std.testing.expectEqual(@as(i64, 6), sum(&[_]i32{ 1, 2, 3 }));
+}</textarea>
+<textarea data-lang="scala">package shop
+
+/** A line in an order. */
+case class Item(name: String, price: BigDecimal, qty: Int = 1)
+
+object Orders {
+  def total(items: Seq[Item]): BigDecimal =
+    items.map(i => i.price * i.qty).sum
+
+  def describe(items: List[Item]): String = items match {
+    case Nil => "Empty"
+    case _   => s"${items.size} items, total ${total(items)}"
+  }
+
+  @main def run(): Unit = println(describe(List(Item("Tea", 4.5))))
+}</textarea>
+<textarea data-lang="haskell">module Cart (Item (..), total) where
+
+import qualified Data.Map as Map
+
+-- | One line in a cart.
+data Item = Item { name :: String, price :: Double, qty :: Int }
+  deriving (Show, Eq)
+
+total :: [Item] -> Double
+total items = sum [price i * fromIntegral (qty i) | i <- items]
+
+byName :: [Item] -> Map.Map String Item
+byName = Map.fromList . map (\i -> (name i, i))
+
+safeHead :: [a] -> Maybe a
+safeHead [] = Nothing
+safeHead (x:_) = Just x</textarea>
+<textarea data-lang="julia">#= Simple statistics
+   for a report =#
+using Statistics
+
+struct Summary
+    mean::Float64
+    spread::Float64
+    count::Int
+end
+
+function summarise(xs::Vector{Float64})::Summary
+    isempty(xs) && return Summary(NaN, NaN, 0)
+    return Summary(mean(xs), std(xs), length(xs))
+end
+
+s = @time summarise([1.0, 2.5, 4.0, 3.5])
+println("Mean $(round(s.mean, digits=2)) from $(s.count) values")</textarea>
+<textarea data-lang="nginx"># HTTPS reverse proxy for the app
+server {
+    listen 443 ssl;
+    server_name example.com;
+    ssl_certificate /etc/ssl/example.pem;
+    gzip on;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location ~* \.(css|js|png)$ {
+        expires 30d;
+    }
+}</textarea>
+<textarea data-lang="makefile"># Build, test and clean
+CC := gcc
+CFLAGS ?= -O2 -Wall
+SRC = $(wildcard src/*.c)
+OBJ = $(SRC:.c=.o)
+
+.PHONY: all test clean
+
+all: app
+
+app: $(OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+test: app
+	./app --self-test
+
+clean:
+	rm -f app $(OBJ) # tidy up</textarea>
+<textarea data-lang="ini"># .env for local development
+NODE_ENV=development
+PORT=3000
+DATABASE_URL="postgres://localhost:5432/shop"
+API_BASE=https://api.example.com/v1
+
+; Settings file
+[database]
+host = localhost
+pool_size = 10
+ssl = true
+
+[features]
+new_checkout = off</textarea>
+<textarea data-lang="protobuf">syntax = "proto3";
+
+package shop.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// One item in an order
+message Item {
+  string name = 1;
+  int32 quantity = 2;
+  repeated string tags = 3;
+  google.protobuf.Timestamp added_at = 4;
+}
+
+service Orders {
+  rpc GetItem (GetItemRequest) returns (Item);
+  rpc WatchItems (WatchRequest) returns (stream Item);
+}</textarea>
+<textarea data-lang="solidity">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// A simple tip jar.
+contract TipJar {
+    address public immutable owner;
+    mapping(address => uint256) public tips;
+    event Tipped(address indexed from, uint256 amount);
+
+    constructor() { owner = msg.sender; }
+
+    function tip() external payable {
+        require(msg.value > 0, "No tip");
+        tips[msg.sender] += msg.value;
+        emit Tipped(msg.sender, msg.value);
+    }
+}</textarea>
+<textarea data-lang="groovy">plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.0'
+}
+
+def buildNumber = System.getenv('BUILD_NUMBER') ?: '0'
+version = "1.4.${buildNumber}"
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2" // tests
+}
+
+tasks.register('hello') {
+    doLast { println "Building version ${version}" }
+}</textarea>
+<textarea data-lang="nix"># A development shell
+{ pkgs ? import <nixpkgs> { } }:
+
+let
+  version = "1.4.0";
+in
+pkgs.mkShell {
+  name = "shop-${version}";
+  buildInputs = with pkgs; [ nodejs_22 pnpm postgresql ];
+  shellHook = ''
+    echo "Shop dev shell, version ${version}"
+  '';
+}</textarea>
+<textarea data-lang="cmake">cmake_minimum_required(VERSION 3.20)
+project(Shop VERSION 1.4.0 LANGUAGES CXX)
+
+# Build options
+option(SHOP_TESTS "Build the tests" ON)
+set(CMAKE_CXX_STANDARD 20)
+
+find_package(fmt REQUIRED)
+add_executable(shop src/main.cpp src/cart.cpp)
+target_link_libraries(shop PRIVATE fmt::fmt)
+
+if(SHOP_TESTS)
+  enable_testing()
+  message(STATUS "Tests enabled for ${PROJECT_NAME}")
+endif()</textarea>
+<textarea data-lang="prisma">// Database schema
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  posts     Post[]
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id       Int  @id @default(autoincrement())
+  author   User @relation(fields: [authorId], references: [id])
+  authorId Int
+}</textarea>
     </div>
   </section>
 
@@ -917,6 +1196,10 @@ The card uses CSS grid, so everything stays centred without extra wrappers.
     css: ["CSS", "scss, less"], yaml: ["YAML", "yml"], xml: ["HTML / XML", "html, svg, vue"], diff: ["Diff", "patch"],
     kotlin: ["Kotlin", "kt, kts"], swift: ["Swift", ""], dockerfile: ["Dockerfile", "docker"], toml: ["TOML", ""],
     markdown: ["Markdown", "md, mdx"], graphql: ["GraphQL", "gql"], powershell: ["PowerShell", "ps1, pwsh"], hcl: ["Terraform", "tf, hcl"],
+    lua: ["Lua", "luau"], dart: ["Dart", ""], elixir: ["Elixir", "ex, exs"], r: ["R", "rscript"], zig: ["Zig", ""],
+    scala: ["Scala", "sc"], haskell: ["Haskell", "hs"], julia: ["Julia", "jl"], nginx: ["nginx", "nginx.conf"],
+    makefile: ["Makefile", "make, mk"], ini: ["INI / .env", "env, properties, cfg"], protobuf: ["Protobuf", "proto"],
+    solidity: ["Solidity", "sol"], groovy: ["Groovy / Gradle", "gradle"], nix: ["Nix", ""], cmake: ["CMake", "cmakelists.txt"], prisma: ["Prisma", ""],
   };
   const samples = {};
   for (const t of document.querySelectorAll(".example textarea")) samples[t.dataset.lang] = t.value;

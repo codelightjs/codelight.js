@@ -6,7 +6,7 @@ Every npm release is on jsDelivr and unpkg. No build step, no install.
 
 | File | Use |
 |---|---|
-| `build/codelight.min.js` | The script for production. Defines a global `codelight`. 12 KB gzipped, all 27 languages. |
+| `build/codelight.min.js` | The script for production. Defines a global `codelight`. 15 KB gzipped, all 44 languages. |
 | `build/codelight.js` | The same, unminified, for reading and debugging. |
 | `build/styles/default.min.css` | Default theme: light or dark to match the system. |
 | `build/styles/light.min.css` | Light theme. |
