@@ -53,8 +53,8 @@ About 4.5× faster than highlight.js and Prism on code that's arriving, and abou
 Add the stylesheet and the script, then highlight the page. Code blocks need a `language-xxx` class (what Markdown renderers already produce) or a `data-lang` attribute.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1/build/styles/default.min.css">
-<script src="https://cdn.jsdelivr.net/npm/codelight.js@1/build/codelight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
 
 <pre><code class="language-python">print("hello")</code></pre>
 

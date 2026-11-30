@@ -5,8 +5,8 @@
 Add a theme and the script, then call `highlightAll()`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1/build/styles/default.min.css">
-<script src="https://cdn.jsdelivr.net/npm/codelight.js@1/build/codelight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/styles/default.min.css">
+<script src="https://cdn.jsdelivr.net/npm/codelight.js@1.x/build/codelight.min.js"></script>
 
 <pre><code class="language-js">const greeting = "hello";</code></pre>
 
