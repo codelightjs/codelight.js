@@ -1,6 +1,6 @@
 {
   "name": "codelight.js",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Very fast, lightweight syntax highlighter. Highlights each line once and redraws only what changed, so live code never flickers. 50+ languages, no dependencies, React or a script tag.",
   "keywords": [
     "syntax-highlighting",
